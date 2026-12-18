@@ -749,7 +749,7 @@ function wcMsgToLocal(m) {
     type: m.type === 'text' ? 'text' : m.type
   };
   if (m.mediaKey) {
-    out.media = { name: m.body || 'file', size: 0, dataUrl: wcUrl(m.mediaUrl), ext: '' };
+    out.media = { name: String(m.body || 'file').slice(0, 24), size: 0, dataUrl: wcUrl(m.mediaUrl), ext: '' };
   }
   return out;
 }
@@ -872,11 +872,12 @@ async function wcLoadMessages(chatId) {
     if (!chat) return;
     const have = {};
     chat.msgs.forEach(function (m) { have[m.id] = 1; });
-    (data.messages || []).forEach(function (m) { if (!have[m.id]) chat.msgs.push(wcMsgToLocal(m)); });
+    let added = 0;
+    (data.messages || []).forEach(function (m) { if (!have[m.id]) { chat.msgs.push(wcMsgToLocal(m)); added++; } });
     chat.msgs.sort(function (a, b) { return a.at - b.at; });
     chat.unread = 0;
     saveDB();
-    if (location.hash === '#/chat/' + chatId) render();
+    if (added && location.hash === '#/chat/' + chatId) render();
     wcApi('/api/conversations/' + encodeURIComponent(chatId) + '/read', { method: 'POST' }).catch(function () { });
   } catch (e) { }
 }
@@ -1564,8 +1565,9 @@ function viewChat(id) {
   </div>`;
 }
 
+let WC_LOADED = {};
 function afterChat(id) {
-  try { wcLoadMessages(id); wcOpenSocket(id); } catch (e) { }
+  try { if (!WC_LOADED[id]) { WC_LOADED[id] = 1; wcLoadMessages(id); } wcOpenSocket(id); } catch (e) { }
   { const c0 = chatById(id); if (c0) { let chg = false; c0.msgs.forEach(m => { if (m.from !== DB.me && m.from !== 'sys') { m.seenBy = m.seenBy || []; if (!m.seenBy.includes(DB.me)) { m.seenBy.push(DB.me); chg = true; } } }); if (chg) saveDB(); } }
   { const c1 = chatById(id); c1?.msgs.forEach(m => { const u = m.text && linkOf(m.text); if (u && !m.lp && !m.lpTried) { m.lpTried = true;
     fetch('https://api.microlink.io/?url=' + encodeURIComponent(u)).then(r => r.json()).then(j => { const dd = j?.data; if (dd && (dd.title || dd.image)) { m.lp = { title: dd.title || '', desc: (dd.description || '').slice(0, 90), img: dd.image?.url || '' }; saveDB(); if (location.hash === '#/chat/' + id) render(); } }).catch(() => { }); } }); }
