@@ -746,7 +746,7 @@ function wcMsgToLocal(m) {
     at: m.createdAt,
     reacts: [],
     seen: true,
-    type: m.type === 'text' ? 'text' : m.type
+    type: (m.type === 'text' || m.type === 'sticker') ? m.type : m.type
   };
   if (m.mediaKey) {
     out.media = { name: String(m.body || 'file').slice(0, 24), size: 0, dataUrl: wcUrl(m.mediaUrl), ext: '' };
@@ -852,7 +852,7 @@ async function wcUploadDataUrl(dataUrl, name) {
 async function wcPushMessage(chat, msg) {
   if (!WC_TOKEN || !chat || !chat.id) return;
   try {
-    let payload = { conversationId: chat.id, type: 'text', body: msg.text || '' };
+    let payload = { conversationId: chat.id, type: msg.type === 'sticker' ? 'sticker' : 'text', body: msg.text || '' };
     if (msg.media && msg.media.dataUrl) {
       const key = await wcUploadDataUrl(msg.media.dataUrl, msg.media.name);
       const kind = (msg.type === 'image' || msg.type === 'video') ? msg.type : 'file';
@@ -883,6 +883,7 @@ async function wcLoadMessages(chatId) {
   } catch (e) { }
 }
 
+let WC_ONLINE = new Set();
 let WC_SOCKET = null, WC_SOCKET_CHAT = null;
 function wcOpenSocket(chatId) {
   if (!WC_TOKEN || !chatId) return;
@@ -893,6 +894,27 @@ function wcOpenSocket(chatId) {
   WC_SOCKET = new WebSocket(base + '/api/ws?conversationId=' + encodeURIComponent(chatId) + '&token=' + encodeURIComponent(WC_TOKEN));
   WC_SOCKET.onmessage = function (ev) {
     let d; try { d = JSON.parse(ev.data); } catch (e) { return; }
+    if (d.type === 'ready') { (d.online || []).forEach(function (u) { WC_ONLINE.add(u); }); WC_ONLINE.add(DB.me); if (location.hash === '#/chat/' + WC_SOCKET_CHAT) render(); return; }
+    if (d.type === 'typing') {
+      if (d.userId === DB.me) return;
+      TYPING.chatId = d.isTyping ? WC_SOCKET_CHAT : null;
+      if (location.hash === '#/chat/' + WC_SOCKET_CHAT) render();
+      return;
+    }
+    if (d.type === 'presence') {
+      if (d.online) WC_ONLINE.add(d.userId); else WC_ONLINE.delete(d.userId);
+      if (location.hash === '#/chat/' + WC_SOCKET_CHAT) render();
+      return;
+    }
+    if (d.type === 'read') {
+      const rc = DB.chats.find(function (c) { return c.id === d.conversationId; });
+      if (rc && d.userId !== DB.me) {
+        let chg = false;
+        rc.msgs.forEach(function (m) { if (m.from === DB.me && m.at <= d.lastReadAt && !m.seen) { m.seen = true; chg = true; } });
+        if (chg) { saveDB(); if (location.hash === '#/chat/' + rc.id) render(); }
+      }
+      return;
+    }
     if (d.type !== 'message' || !d.message) return;
     if (d.message.senderId === DB.me) return;
     const chat = DB.chats.find(function (c) { return c.id === d.message.conversationId; });
@@ -996,6 +1018,37 @@ document.addEventListener('click', function (e) {
     return;
   }
 }, true);
+
+async function wcSyncProfile(u) {
+  if (!WC_TOKEN || !u) return;
+  try {
+    let avatarUrl = u.avatar || null;
+    if (avatarUrl && avatarUrl.indexOf('data:') === 0) {
+      const key = await wcUploadDataUrl(avatarUrl, 'avatar.jpg');
+      avatarUrl = wcUrl('/api/media/' + key);
+    }
+    await wcApi('/api/me', { method: 'PATCH', json: { displayName: u.name, about: u.bio || '', avatarUrl: avatarUrl } });
+    u.avatar = avatarUrl;
+    saveDB();
+  } catch (e) { }
+}
+
+let WC_TYPING_T = null, WC_TYPING_ON = false;
+function wcSendTyping() {
+  if (!WC_SOCKET || WC_SOCKET.readyState !== 1) return;
+  if (!WC_TYPING_ON) {
+    WC_TYPING_ON = true;
+    try { WC_SOCKET.send(JSON.stringify({ type: 'typing', isTyping: true })); } catch (e) { }
+  }
+  clearTimeout(WC_TYPING_T);
+  WC_TYPING_T = setTimeout(function () {
+    WC_TYPING_ON = false;
+    try { WC_SOCKET.send(JSON.stringify({ type: 'typing', isTyping: false })); } catch (e) { }
+  }, 1600);
+}
+document.addEventListener('input', function (e) {
+  if (e.target && e.target.id === 'msgInput') wcSendTyping();
+});
 
 /* PWA: service worker */
 if ('serviceWorker' in navigator) {
@@ -1527,7 +1580,7 @@ function viewChat(id) {
       ${avatarHTML(p || { name: c.name, avatar: c.dp }, 38)}
       <div class="mid" ${c.type === 'group' ? `data-act="go" data-to="/group/${c.id}"` : ''}>
         <b>${esc(chatTitle(c))}</b>
-        <small class="${p ? 'on' : ''}">${showTyping ? 'typing…' : (p ? 'online' : (c.members?.length || 0) + ' members')}</small>
+        <small class="${p && WC_ONLINE.has(p.id) ? 'on' : ''}">${showTyping ? 'typing…' : (p ? (WC_ONLINE.has(p.id) ? 'online' : 'last seen recently') : (c.members?.length || 0) + ' members')}</small>
       </div>
       <button class="icon-btn" data-act="call" data-uid="${p?.id || ''}" data-type="video" aria-label="Video call">${I.video}</button>
       <button class="icon-btn" data-act="call" data-uid="${p?.id || ''}" data-type="voice" aria-label="Voice call">${I.phone}</button>
@@ -1632,21 +1685,6 @@ function sendMsg(id) {
   } else render();
 
   if (c.type === 'dm') {
-    setTimeout(() => {
-      const p = chatPeer(c); if (!p) return;
-      if (DB.settings.typingIndicator === false) return;
-      TYPING.chatId = id;
-      if (location.hash !== '#/chat/' + id) return;
-      const th = $('#thread');
-      if (th && !$('#typingBubble')) {
-        const d = document.createElement('div');
-        d.className = 'typing-bubble'; d.id = 'typingBubble';
-        d.innerHTML = '<i></i><i></i><i></i>';
-        th.appendChild(d); th.scrollTop = th.scrollHeight;
-      }
-      const sub = document.querySelector('.chat-head .mid small');
-      if (sub) { sub.textContent = 'typing…'; sub.classList.remove('on'); }
-    }, 450);
     setTimeout(() => {
       TYPING.chatId = null;
       if (location.hash === '#/chat/' + id) {
@@ -1892,11 +1930,12 @@ async function afterScanQr() {
           const num = (raw.match(/\d{10}/) || [])[0] || raw.trim();
           stopQr();
           NC.q = num; NC.res = null; NC.err = '';
-          const u = DB.users.find(x => x.phone === num);
-          if (!u) NC.err = 'User not found';
-          else if (u.id === DB.me) NC.err = 'This is your own number.';
-          else NC.res = u;
-          go('/newchat');
+          wcFindUser(num).then(function (u) {
+            if (!u) NC.err = 'User not found';
+            else if (u.id === DB.me) NC.err = 'This is your own number.';
+            else NC.res = u;
+            go('/newchat'); render();
+          }).catch(function () { NC.err = 'Network error — try again'; go('/newchat'); render(); });
           return;
         }
       } catch (e) { }
@@ -2658,7 +2697,9 @@ document.addEventListener('click', e => {
       if (DB.users.some(x => x.phone === ph && x.id !== u.id)) return toast('This number is already registered');
       u.name = n; u.phone = ph; u.bio = b;
       if (EP && EP.avatar !== undefined) u.avatar = EP.avatar;
-      saveDB(); closeSheet(); render(); toast('Profile updated'); break;
+      saveDB(); closeSheet(); render(); toast('Profile updated');
+      try { wcSyncProfile(u); } catch (e) { }
+      break;
     }
     case 'style': DB.settings.chatStyle = d.v; saveDB(); render(); break;
     case 'accent': DB.settings.accent = d.v; saveDB(); render(); break;

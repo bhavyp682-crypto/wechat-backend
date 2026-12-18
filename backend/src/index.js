@@ -433,12 +433,12 @@ async function sendMessage(ctx) {
     return errorResponse("Not a member of this conversation", 403, cors);
   }
 
-  const type = ["text", "image", "file", "audio", "video"].includes(body.type) ? body.type : "text";
+  const type = ["text", "sticker", "image", "file", "audio", "video"].includes(body.type) ? body.type : "text";
   const text = body.body == null ? null : String(body.body).slice(0, 8000);
   const mediaKey = body.mediaKey ? String(body.mediaKey) : null;
 
-  if (type === "text" && !text) return errorResponse("body required for text message", 400, cors);
-  if (type !== "text" && !mediaKey) return errorResponse("mediaKey required for media message", 400, cors);
+  if ((type === "text" || type === "sticker") && !text) return errorResponse("body required for text message", 400, cors);
+  if (type !== "text" && type !== "sticker" && !mediaKey) return errorResponse("mediaKey required for media message", 400, cors);
 
   const id = randomId("msg");
   const now = Date.now();
