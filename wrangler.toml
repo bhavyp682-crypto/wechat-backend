@@ -31,3 +31,6 @@ new_sqlite_classes = ["ChatRoom"]
 
 [observability]
 enabled = true
+
+[assets]
+directory = "./app"
