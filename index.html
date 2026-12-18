@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#000000" />
+<meta name="description" content="WE CHAT — by WE CODE" />
+<title>WE CHAT</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23c8c8c8' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E" />
+<style>
+/* ============ WE CHAT — design system ============ */
+:root{
+  --bg:#000000;
+  --surface:#0b0b0d;
+  --surface-2:#111114;
+  --silver:#c8c8c8;
+  --silver-bright:#eaeaea;
+  --silver-dim:#8a8a8f;
+  --accent:#c8c8c8;
+  --glass:rgba(255,255,255,.065);
+  --glass-strong:rgba(255,255,255,.10);
+  --line:rgba(200,200,200,.16);
+  --line-soft:rgba(200,200,200,.09);
+  --danger:#ff5a5f;
+  --ok:#4ade80;
+  --radius:20px;
+  --radius-sm:14px;
+  --nav-h:104px;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* koi text select na ho, system ka copy/lookup popup na aaye */
+*{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable="true"]{
+  -webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text;-webkit-touch-callout:default}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--silver-bright);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+  font-size:15px;line-height:1.45;overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:9999}
+#app{
+  position:relative;height:100dvh;max-width:480px;margin:0 auto;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--bg);
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+::-webkit-scrollbar{width:0;height:0}
+
+/* ---------- liquid glass ---------- */
+.glass{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+  backdrop-filter:blur(22px) saturate(150%);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 8px 30px rgba(0,0,0,.55);
+}
+
+/* ---------- top navbar ---------- */
+.nav{
+  position:relative;z-index:40;flex:0 0 auto;
+  padding-top:var(--safe-t);
+  background:linear-gradient(180deg,rgba(10,10,12,.96),rgba(10,10,12,.72));
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+  backdrop-filter:blur(24px) saturate(150%);
+  border-bottom:1px solid var(--line-soft);
+}
+.nav-top{display:flex;align-items:center;gap:10px;padding:10px 14px 8px}
+.brand{
+  font-weight:800;letter-spacing:.14em;font-size:13px;
+  background:linear-gradient(180deg,#fff,#9a9a9a);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.brand-sub{font-size:9px;letter-spacing:.22em;color:var(--silver-dim);margin-left:2px}
+.nav-top .spacer{flex:1}
+.icon-btn{
+  width:34px;height:34px;border-radius:12px;display:grid;place-items:center;
+  background:var(--glass);border:1px solid var(--line-soft);color:var(--silver);
+  transition:.18s;
+}
+.icon-btn:active{transform:scale(.94)}
+.tabs{display:flex;gap:4px;padding:0 10px 8px;overflow-x:auto}
+.tab{
+  flex:1;min-width:0;padding:8px 4px;border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--silver-dim);font-size:10px;letter-spacing:.04em;transition:.18s;
+}
+.tab svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7}
+.tab.active{color:#000;background:linear-gradient(180deg,var(--silver-bright),#a8a8a8);
+  box-shadow:0 4px 18px rgba(200,200,200,.22);font-weight:600}
+
+/* ---------- screen ---------- */
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pad{padding:14px}
+
+/* ---------- auth ---------- */
+.auth{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:24px 22px calc(24px + var(--safe-b));overflow-y:auto;
+  background:radial-gradient(120% 70% at 50% 0%,rgba(200,200,200,.10),transparent 60%),#000;
+}
+.auth h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#fff,#8e8e8e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.auth p.sub{margin:0 0 22px;color:var(--silver-dim);font-size:13px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;letter-spacing:.08em;color:var(--silver-dim);margin-bottom:6px;text-transform:uppercase}
+.input{
+  width:100%;padding:13px 14px;border-radius:var(--radius-sm);
+  background:var(--glass);border:1px solid var(--line-soft);color:#fff;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  outline:none;transition:.18s;
+}
+.input:focus{border-color:rgba(200,200,200,.42);background:var(--glass-strong);
+  box-shadow:0 0 0 3px rgba(200,200,200,.08)}
+.input::placeholder{color:#5a5a60}
+textarea.input{resize:none;min-height:74px}
+.btn{
+  width:100%;padding:14px;border-radius:var(--radius-sm);font-weight:700;
+  background:linear-gradient(180deg,#f2f2f2,#b4b4b4);color:#000;
+  box-shadow:0 10px 26px rgba(200,200,200,.18);transition:.16s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn svg{width:17px;height:17px;flex:0 0 auto;fill:currentColor;stroke:none}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:var(--glass);color:var(--silver-bright);border:1px solid var(--line);
+  box-shadow:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.btn.danger{background:linear-gradient(180deg,#ff6b70,#c93a3f);color:#fff;box-shadow:none}
+.link{color:var(--silver);text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.err{color:var(--danger);font-size:12px;min-height:16px;margin:2px 0 8px}
+.avatar{
+  border-radius:50%;display:grid;place-items:center;font-weight:700;color:#000;
+  background:linear-gradient(140deg,#e8e8e8,#8e8e8e);overflow:hidden;flex:0 0 auto;
+}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar-pick{width:88px;height:88px;margin:0 auto 16px;position:relative;font-size:28px}
+.avatar-pick .badge{
+  position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:50%;
+  background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--silver)
+}
+
+/* ---------- chat list ---------- */
+.searchbar{display:flex;gap:8px;padding:10px 14px 4px}
+.searchbar .input{padding:10px 14px;font-size:13.5px}
+.chat-row{
+  display:flex;gap:12px;align-items:center;padding:11px 14px;
+  border-bottom:1px solid var(--line-soft);transition:.15s;
+}
+.chat-row:active{background:rgba(255,255,255,.04)}
+.chat-row .mid{flex:1;min-width:0}
+.chat-row .nm{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.chat-row .nm b{font-size:14.5px;font-weight:600}
+.chat-row .nm span{font-size:10.5px;color:var(--silver-dim);flex:0 0 auto}
+.chat-row .last{font-size:12.5px;color:var(--silver-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-row .badge-n{
+  min-width:19px;height:19px;padding:0 6px;border-radius:10px;background:var(--accent);color:#000;
+  font-size:10.5px;font-weight:800;display:grid;place-items:center;flex:0 0 auto;
+}
+.empty{padding:48px 24px;text-align:center;color:var(--silver-dim);font-size:13px}
+
+/* ---------- chat ---------- */
+.chat-head{
+  display:flex;align-items:center;gap:11px;padding:9px 12px;
+  border-bottom:1px solid var(--line-soft);flex:0 0 auto;
+  background:rgba(18,18,22,.42);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.05);
+}
+.chat-head .mid{flex:1;min-width:0}
+.chat-head .mid b{font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head .mid small{font-size:11px;color:var(--silver-dim)}
+.chat-head .mid small.on{color:var(--ok)}
+.thread{
+  flex:1;min-height:0;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:8px;
+  background-size:cover;background-position:center;
+}
+.chat-screen{background-color:#000;position:relative}
+.chat-screen>.wall-bg{position:absolute;inset:-30px;background-size:cover;background-position:center;
+  filter:blur(24px) saturate(115%) brightness(.7);z-index:0;pointer-events:none}
+.chat-screen>*:not(.wall-bg){position:relative;z-index:1}
+.thread.wa.has-wall,.thread.cl.has-wall{background-color:transparent}
+.thread.wa{background-color:#000}
+.thread.cl{background-color:#000}
+
+/* WhatsApp style */
+.wa .msg{max-width:78%;padding:9px 12px;border-radius:16px;position:relative;font-size:14.5px;
+  word-wrap:break-word;animation:pop .18s ease-out}
+.wa .msg.in{
+  align-self:flex-start;border-bottom-left-radius:5px;
+  background:rgba(255,255,255,.075);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid rgba(255,255,255,.10);
+}
+.wa .msg.out{
+  align-self:flex-end;border-bottom-right-radius:5px;
+  background:linear-gradient(160deg,rgba(200,200,200,.30),rgba(160,160,160,.18));
+  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid rgba(230,230,230,.24);
+}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+
+/* Classic style */
+.cl .msg{max-width:92%;padding:2px 0 2px 10px;position:relative;font-size:var(--cl-fs,14.5px);
+  border-left:3px solid var(--accent);border-radius:0;align-self:stretch;animation:pop .18s ease-out;
+  background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.cl .msg .who{font-size:11.5px;font-weight:700;letter-spacing:.02em;margin-bottom:2px;display:block}
+.cl .msg.in{border-left-color:#7fb2ff}
+.cl .msg.out{border-left-color:#ffb46b}
+.cl .msg.in .who{color:#7fb2ff}
+.cl .msg.out .who{color:#ffb46b}
+
+.msg .meta{display:block;font-size:10px;color:rgba(230,230,230,.55);text-align:right;margin-top:3px}
+.msg .quote{
+  display:block;font-size:12px;padding:5px 8px;margin-bottom:5px;border-radius:8px;
+  background:rgba(0,0,0,.35);border-left:2px solid var(--accent);color:var(--silver)
+}
+.msg .reacts{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
+.msg .reacts span{background:rgba(0,0,0,.5);border:1px solid var(--line-soft);
+  border-radius:9px;padding:1px 5px;font-size:11px}
+.msg.edited .meta::before{content:"edited · "}
+
+.typing{display:flex;gap:4px;padding:10px 14px;align-items:center;color:var(--silver-dim);font-size:11.5px}
+.typing i{width:5px;height:5px;border-radius:50%;background:var(--silver);animation:bounce 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+.composer{
+  flex:0 0 auto;display:flex;gap:8px;align-items:flex-end;padding:9px 12px calc(9px + var(--safe-b));
+  border-top:1px solid rgba(255,255,255,.10);
+  background:linear-gradient(180deg,rgba(24,24,30,.34),rgba(16,16,20,.46));
+  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+}
+.composer .tool{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  color:var(--silver-bright);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.chat-searchbar{align-items:center;background:rgba(18,18,22,.30);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.chat-searchbar .icon-btn{width:34px;height:34px;flex:0 0 auto}
+.composer .input{border-radius:22px;padding:11px 15px;max-height:110px}
+.composer .send{width:42px;height:42px;border-radius:50%;flex:0 0 auto;
+  background:linear-gradient(180deg,#f2f2f2,#b0b0b0);color:#000;display:grid;place-items:center;
+  box-shadow:0 6px 18px rgba(200,200,200,.2)}
+
+/* ---------- sheets / modals ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:200;
+  display:flex;align-items:flex-end;justify-content:center;animation:fade .16s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{
+  width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:8px 0 calc(10px + var(--safe-b));
+  background:rgba(20,20,23,.92);
+  -webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%);
+  border-top:1px solid var(--line);animation:up .2s ease-out;
+}
+@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .grab{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin:6px auto 10px}
+.sheet h3{margin:0 0 4px;padding:0 18px;font-size:14px;font-weight:600;color:var(--silver)}
+.sheet .opt{display:flex;gap:12px;align-items:center;padding:14px 18px;font-size:14.5px;
+  border-bottom:1px solid var(--line-soft)}
+.sheet .opt:active{background:rgba(255,255,255,.05)}
+.sheet .opt.danger{color:var(--danger)}
+.sheet .opt .ic{width:20px;text-align:center;color:var(--silver-dim)}
+.center-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:210;display:grid;place-items:center;padding:24px;animation:fade .16s}
+.dialog{
+  width:100%;max-width:330px;border-radius:22px;padding:22px;text-align:center;
+  background:rgba(22,22,26,.94);
+  -webkit-backdrop-filter:blur(30px) saturate(150%);backdrop-filter:blur(30px) saturate(150%);
+  border:1px solid var(--line);animation:pop .2s ease-out;
+}
+.dialog h3{margin:0 0 8px;font-size:16px}
+.dialog p{margin:0 0 18px;font-size:13px;color:var(--silver-dim)}
+.dialog .row{display:flex;flex-direction:column;gap:8px}
+
+/* ---------- misc ---------- */
+.list-item{display:flex;gap:12px;align-items:center;padding:14px;border-bottom:1px solid var(--line-soft)}
+.list-item .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+  background:var(--glass);border:1px solid var(--line-soft);color:var(--silver);font-size:14px}
+.list-item .txt{flex:1;min-width:0}
+.list-item .txt b{display:block;font-size:14px;font-weight:500}
+.list-item .txt small{font-size:11.5px;color:var(--silver-dim)}
+.list-item .val{font-size:12.5px;color:var(--silver-dim)}
+.section-title{padding:18px 14px 6px;font-size:10.5px;letter-spacing:.14em;color:var(--silver-dim);text-transform:uppercase}
+.switch{width:44px;height:26px;border-radius:14px;background:rgba(255,255,255,.14);position:relative;transition:.2s;flex:0 0 auto}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:#e8e8e8;transition:.2s}
+.switch.on{background:var(--accent)}
+.switch.on::after{left:21px;background:#000}
+.swatches{display:flex;gap:10px;padding:6px 14px 14px;flex-wrap:wrap}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid transparent}
+.swatch.sel{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16)}
+.pill-row{display:flex;gap:8px;padding:6px 14px 14px}
+.pill{padding:9px 16px;border-radius:12px;background:var(--glass);border:1px solid var(--line-soft);
+  font-size:13px;color:var(--silver-dim)}
+.pill.sel{background:linear-gradient(180deg,var(--silver-bright),#a8a8a8);color:#000;font-weight:700;border-color:transparent}
+#toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:9998;
+  background:rgba(28,28,32,.95);border:1px solid var(--line);color:#fff;
+  padding:10px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;
+  transition:.22s;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);max-width:88vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.stamp{padding:22px 14px calc(28px + var(--safe-b));text-align:center;font-size:10.5px;color:#4a4a52;letter-spacing:.06em}
+.big-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  height:100%;color:var(--silver-dim);font-size:13px;text-align:center;padding:30px}
+.big-empty .glyph{font-size:34px;opacity:.5}
+
+/* ================= FIXES + NEW COMPONENTS ================= */
+
+/* links: no underline */
+a{text-decoration:none;color:inherit}
+.tab,.list-item,.chat-row{text-decoration:none}
+
+/* svg icons must never render at default 300x150 */
+svg{display:block;flex:0 0 auto}
+.icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9}
+.chat-head .icon-btn svg{width:20px;height:20px}
+.list-item .ic{flex:0 0 auto;overflow:hidden}
+.list-item .ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+.composer .send svg{width:19px;height:19px}
+.composer .tool svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+/* avatar picker: badge must not be clipped */
+.avatar-pick{overflow:visible}
+.avatar-pick .badge{z-index:2}
+
+/* app logo */
+.logo-box{width:84px;height:84px;margin:0 auto 18px;
+  filter:drop-shadow(0 18px 44px rgba(0,0,0,.85))}
+.logo-box svg{width:100%;height:100%}
+
+/* password eye */
+.pwrap{position:relative}
+.pwrap .input{padding-right:48px}
+.eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  color:var(--silver-dim);font-size:15px}
+.eye:active{background:rgba(255,255,255,.07)}
+
+/* profile info card */
+.profile-card{margin:0 14px;border-radius:22px;padding:18px 16px;text-align:center}
+
+/* wallpaper pe purana glass: base bubble hi lagta hai, bas text shadow */
+.thread.has-wall .msg{text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.thread.has-wall .msg .meta{color:rgba(240,240,245,.70)}
+
+/* date separator */
+.daysep{align-self:center;margin:8px 0 4px;padding:4px 12px;border-radius:10px;
+  background:rgba(28,28,32,.86);border:1px solid var(--line-soft);
+  font-size:10.5px;letter-spacing:.06em;color:var(--silver-dim)}
+
+/* forwarded / link */
+.fwd{font-size:11px;color:var(--silver-dim);font-style:italic;margin-bottom:3px}
+.linkcard{display:block;margin-top:5px;padding:8px 10px;border-radius:10px;
+  background:rgba(0,0,0,.34);border-left:3px solid var(--accent);font-size:11.5px;color:var(--silver)}
+.linkcard b{display:block;font-size:12px;color:var(--silver-bright);margin-bottom:2px}
+
+/* media message */
+.media-img{display:block;width:100%;max-width:250px;border-radius:12px;margin-bottom:4px;background:#151518}
+.media-vid{display:block;width:100%;max-width:250px;border-radius:12px;margin-bottom:4px}
+.doc{display:flex;gap:9px;align-items:center;padding:8px;border-radius:11px;
+  background:rgba(0,0,0,.34);margin-bottom:4px;min-width:190px}
+.doc .dicon{width:34px;height:40px;border-radius:6px;background:#e04a4a;color:#fff;
+.doc .dicon svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.9}
+  display:grid;place-items:center;font-size:9px;font-weight:800;flex:0 0 auto}
+.doc .dmeta b{display:block;font-size:12.5px;font-weight:600;word-break:break-all}
+.doc .dmeta small{font-size:10.5px;color:var(--silver-dim)}
+
+/* reply preview bar */
+.reply-bar{display:flex;align-items:center;gap:10px;margin:0 10px 8px;padding:8px 10px;
+  border-radius:12px;background:rgba(28,28,32,.95);border:1px solid var(--line-soft);
+  border-left:3px solid var(--accent)}
+.reply-bar .rb-txt{flex:1;min-width:0}
+.reply-bar .rb-txt b{display:block;font-size:11.5px;color:var(--accent)}
+.reply-bar .rb-txt small{font-size:11.5px;color:var(--silver-dim);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;display:block}
+.reply-bar .x{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  color:var(--silver-dim);font-size:16px;flex:0 0 auto}
+
+/* pending media preview */
+.pending{display:flex;align-items:center;gap:10px;margin:0 10px 8px;padding:8px;
+  border-radius:12px;background:rgba(28,28,32,.95);border:1px solid var(--line-soft)}
+.pending img{width:52px;height:52px;border-radius:9px;object-fit:cover}
+.pending .pmeta{flex:1;min-width:0}
+.pending .pmeta b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pending .pmeta small{font-size:10.5px;color:var(--silver-dim)}
+
+/* scroll to bottom */
+.scroll-btn{position:absolute;right:14px;bottom:96px;width:40px;height:40px;border-radius:50%;
+  display:none;place-items:center;color:var(--silver-bright);z-index:20;
+  background:linear-gradient(160deg,rgba(58,58,66,.55),rgba(28,28,34,.45));
+  border:1px solid rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 20px rgba(0,0,0,.45)}
+.scroll-btn:active{transform:scale(.93)}
+.scroll-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scroll-btn.show{display:grid}
+
+/* emoji panel */
+.emoji-panel{display:none;flex:0 0 auto;max-height:210px;overflow-y:auto;
+  padding:10px 12px calc(10px + var(--safe-b));background:rgba(14,14,16,.98);
+  border-top:1px solid var(--line-soft)}
+.emoji-panel.open{display:block}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.emoji-grid button{font-size:21px;padding:4px 0;border-radius:8px}
+.emoji-grid button:active{background:rgba(255,255,255,.08)}
+
+/* chat body relative for scroll btn */
+.chat-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* composer tools */
+.composer .tool{width:34px;height:38px;display:grid;place-items:center;color:var(--silver-dim);flex:0 0 auto}
+
+/* info row value */
+.tagline{padding:10px 14px 4px;font-size:11px;color:#55555c}
+
+/* ============ v2.1 CRITICAL FIXES ============ */
+
+/* DP image must fill the circle exactly */
+.avatar{position:relative}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar-pick img{border-radius:50%}
+
+/* icons: fixed box, glyph can never push the text */
+.list-item .ic,.sheet .opt .ic{
+  flex:0 0 32px;width:32px;min-width:32px;max-width:32px;
+  height:32px;display:grid;place-items:center;overflow:hidden;font-size:15px;line-height:1
+}
+.list-item .ic svg,.sheet .opt .ic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
+.sheet .opt{gap:14px}
+.sheet .opt .ic{color:var(--silver)}
+
+/* classic over wallpaper: no card, just readable text */
+.thread.has-wall.cl .msg{background:none;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+
+/* no accidental text selection / dictionary popup on header, avatars, rows */
+.chat-head,.avatar,.chat-row,.list-item,.nav,.daysep,.searchbar{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+
+/* eye button */
+.eye svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+/* ---------- new chat ---------- */
+.fab{position:absolute;right:18px;bottom:22px;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;
+  background:linear-gradient(180deg,#f2f2f2,#b4b4b4);color:#000;z-index:40;
+  box-shadow:0 12px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.6)}
+.fab:active{transform:scale(.94)}
+.fab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2}
+
+/* ---------- typing ---------- */
+.typing-bubble{align-self:flex-start;display:flex;gap:4px;align-items:center;padding:13px 15px;border-radius:16px;
+  border-bottom-left-radius:5px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.10);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.typing-bubble i{width:6px;height:6px;border-radius:50%;background:var(--silver);animation:tbounce 1.2s infinite}
+.typing-bubble i:nth-child(2){animation-delay:.15s}
+.typing-bubble i:nth-child(3){animation-delay:.3s}
+@keyframes tbounce{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}
+
+/* ---------- qr scan ---------- */
+.qr-frame{position:relative;width:100%;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:#0a0a0c;
+  border:1px solid var(--line)}
+.qr-frame video{width:100%;height:100%;object-fit:cover}
+.qr-line{position:absolute;left:8%;right:8%;height:2px;background:var(--silver-bright);opacity:.85;
+  box-shadow:0 0 14px rgba(255,255,255,.8);animation:qrsweep 2.2s ease-in-out infinite}
+@keyframes qrsweep{0%,100%{top:12%}50%{top:88%}}
+.qr-status{margin-top:14px;text-align:center;font-size:12.5px;color:var(--silver-dim);line-height:1.6}
+
+/* ---------- text size drag ---------- */
+.tsbtn.drag{background:rgba(255,255,255,.22);transform:scale(1.06)}
+.nc-err{margin:14px;padding:12px 14px;border-radius:14px;text-align:center;font-size:13px;
+  background:rgba(255,90,95,.10);border:1px solid rgba(255,90,95,.28);color:#ff8a8e}
+
+/* ---------- we watch ---------- */
+.wchip{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line-soft);text-align:left}
+.wchip b{display:block;font-size:12px;word-break:break-all}
+.wchip small{font-size:10.5px;color:var(--silver-dim)}
+.player{position:relative;flex:1;min-height:0;background:#000;display:flex;overflow:hidden}
+.player video{width:100%;height:100%;flex:1;min-height:0;object-fit:contain;background:#000;transition:width .18s}
+.player .dim{position:absolute;inset:0;background:#000;pointer-events:none;z-index:2;transition:opacity .12s}
+.ptools{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:calc(10px + var(--safe-t)) 12px 10px;overflow-x:auto;
+  background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.ptools button{flex:0 0 auto;min-width:44px;height:34px;padding:0 10px;border-radius:11px;font-size:11.5px;font-weight:600;
+  color:var(--silver-bright);background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);
+  display:grid;place-items:center}
+.ptools button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9}
+.ptools .slab svg{width:15px;height:15px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.9;color:var(--silver)}
+.ptools .slab{max-width:132px}
+.ptools button:active{background:rgba(255,255,255,.2)}
+.ptools .slab{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:11px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.ptools input[type=range]{width:66px;min-width:40px;height:3px;-webkit-appearance:none;appearance:none;
+  background:rgba(255,255,255,.32);border-radius:3px;outline:none;padding:0;margin:0}
+.ptools input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+  background:#f0f0f0;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.player.land{position:fixed;left:50%;top:50%;width:100vh;height:100vw;z-index:130;
+  transform:translate(-50%,-50%) rotate(90deg);border-radius:0}
+.wchat{position:absolute;right:10px;top:74px;bottom:14px;width:min(62%,290px);display:none;flex-direction:column;z-index:7;
+  border-radius:16px;overflow:hidden;
+  background:rgba(18,18,22,.34);border:1px solid rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 40px rgba(0,0,0,.55)}
+.player.chatopen .wchat{display:flex}
+.wchat .wc-head{padding:10px 12px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--silver-dim);border-bottom:1px solid rgba(255,255,255,.10)}
+.wchat .wc-msgs{flex:1;min-height:0;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:7px}
+.wchat .wc-msgs .m{font-size:12px;line-height:1.35;padding:7px 9px;border-radius:11px;max-width:90%;word-wrap:break-word;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.12)}
+.wchat .wc-msgs .m.me{align-self:flex-end;background:rgba(220,220,228,.22)}
+.wchat .wc-in{display:flex;gap:6px;padding:8px;border-top:1px solid rgba(255,255,255,.10)}
+.wchat .wc-in input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;font-size:12px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff}
+.wchat .wc-in button{width:34px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.wchat .wc-in button svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.wp-wait{position:absolute;inset:0;display:grid;place-items:center;padding:26px;text-align:center;
+  background:rgba(6,6,8,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:5}
+
+/* v2.2 */
+.thread{touch-action:manipulation}
+.chat-screen{background-size:cover;background-position:center}
+.chat-screen>.wall-bg{display:none}
+.chat-screen .thread{background-image:none!important}
+.scroll-btn{bottom:12px!important}
+.composer{background:transparent!important;border-top:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:6px 10px calc(3px + var(--safe-b))!important}
+.composer .input{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+/* v3 watch UI */
+.ptools,.wpbar,.wpwho{transition:opacity .2s}
+.player:not(.ui) .ptools,.player:not(.ui) .wpbar,.player:not(.ui) .wpwho{opacity:0;pointer-events:none}
+.wpbar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;padding:12px 14px calc(10px + var(--safe-b));background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:12px}
+.wpbar button{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:grid;place-items:center;color:#fff;flex:none;font-size:13px}
+.wpbar input[type=range]{flex:1;min-width:0;accent-color:#e6e6ee}
+.wpwho{position:absolute;left:14px;top:12px;z-index:6;padding:6px 12px;border-radius:12px;font-size:12px;font-weight:600;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.wchat{bottom:auto!important;height:min(62%,320px)}
+.wchat .wc-head{cursor:grab;touch-action:none;user-select:none}
+/* v4 */
+.wpflash{position:absolute;top:50%;z-index:6;transform:translateY(-50%);padding:10px 16px;border-radius:30px;background:rgba(0,0,0,.5);color:#fff;font-weight:700;pointer-events:none;animation:wpf .6s forwards}
+.wpflash.l{left:12%}.wpflash.r{right:12%}
+@keyframes wpf{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.pnl-row{display:flex;gap:8px;overflow-x:auto;padding:8px 10px}
+.pnl-row button{flex:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:14px;padding:6px 12px;color:inherit;font-size:13px}
+.pnl-row .stk{font-size:30px;padding:0 10px;border-radius:16px}
+.msg.stk{font-size:64px;line-height:1.1;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:2px 6px}
+.pinbar{display:flex;gap:8px;align-items:center;padding:8px 14px;font-size:12.5px;background:rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.12);z-index:3}
+.pinbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.has-acc .wa .msg.out:not(.stk){background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 40%,transparent),color-mix(in srgb,var(--accent) 18%,transparent));border-color:var(--accent)}
+.has-acc .cl .msg.out{border-left-color:var(--accent)}
+.has-acc .cl .msg.out .who{color:var(--accent)}
+/* v5 */
+.player:not(.land) .wpwho{top:84px}
+.mention{color:var(--accent)}
+.poll b{display:block;margin-bottom:2px}
+.popt{position:relative;display:flex;justify-content:space-between;gap:10px;padding:8px 10px;margin-top:6px;border:1px solid rgba(255,255,255,.22);border-radius:10px;overflow:hidden;cursor:pointer}
+.popt .pbar{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.15);transition:width .25s}
+.popt span,.popt em{position:relative;z-index:1;font-style:normal}.popt.me{border-color:var(--accent)}
+/* v6 */
+.tr{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.28);font-size:13px;opacity:.92}
+.wpfloat{position:absolute;bottom:70px;z-index:6;font-size:34px;pointer-events:none;animation:wpup 2.2s ease-out forwards}
+@keyframes wpup{to{transform:translateY(-260px);opacity:0}}
+.wprx{display:none;position:absolute;right:14px;bottom:62px;gap:4px;padding:6px;border-radius:16px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.wprx.on{display:flex}.wpbar .wprx button{width:38px;height:38px;font-size:22px;background:none;border:0}
+</style>
+</head>
+<body>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="app"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script>
+/* ===================================================================
+   WE CHAT — Frontend  |  WE CODE
+   Build: v2.0.0
+   Data layer is local (localStorage). Replace the API section at the
+   bottom with your Cloudflare Worker to go live.
+   =================================================================== */
+const VERSION = 'v2.8.0 · 10-12-2026';
+const LS_KEY = 'wechat_db_v3';
+
+/* ---------------------- helpers ---------------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const now = () => Date.now();
+function hash(str) { let h = 5381; for (let i = 0; i < str.length; i++) { h = ((h << 5) + h) + str.charCodeAt(i); h |= 0; } return 'h' + (h >>> 0).toString(36); }
+function hhmm(ts) { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function dayLabel(ts) {
+  const d = new Date(ts), t = new Date();
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  if (same(d, t)) return 'Today';
+  const y = new Date(t.getTime() - 864e5); if (same(d, y)) return 'Yesterday';
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+}
+function dayFull(ts) {
+  const d = new Date(ts), t = new Date();
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  if (same(d, t)) return 'Today';
+  const y = new Date(t.getTime() - 864e5); if (same(d, y)) return 'Yesterday';
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function bytes(n) { if (!n) return '0 B'; const u = ['B', 'kB', 'MB', 'GB']; const i = Math.min(3, Math.floor(Math.log(n) / Math.log(1024))); return (n / Math.pow(1024, i)).toFixed(i ? 1 : 0) + ' ' + u[i]; }
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------------------- app icon ---------------------- */
+const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="wsil" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#dedede"/><stop offset="1" stop-color="#6b6b73"/>
+</linearGradient>
+<linearGradient id="wbg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#2a2a2f"/><stop offset=".5" stop-color="#07070a"/><stop offset="1" stop-color="#1e1e22"/>
+</linearGradient>
+</defs>
+<rect width="512" height="512" rx="116" fill="url(#wbg)"/>
+<rect x="2" y="2" width="508" height="508" rx="114" fill="none" stroke="rgba(255,255,255,.11)" stroke-width="3"/>
+<path d="M250 148c-80 0-144 54-144 121 0 37 19 70 49 92l-13 57 68-31c12 3 26 4 40 4 80 0 144-54 144-121s-64-122-144-122z"
+  fill="none" stroke="url(#wsil)" stroke-width="16" stroke-linejoin="round"/>
+<circle cx="200" cy="270" r="13" fill="#f0f0f0"/><circle cx="250" cy="270" r="13" fill="#f0f0f0"/><circle cx="300" cy="270" r="13" fill="#f0f0f0"/>
+<path d="M386 132l9 23 23 9-23 9-9 23-9-23-23-9 23-9z" fill="#ffffff"/>
+</svg>`;
+document.addEventListener('DOMContentLoaded', () => {
+  const l = document.querySelector('link[rel=icon]');
+  if (l) l.href = 'data:image/svg+xml;utf8,' + encodeURIComponent(ICON_SVG);
+});
+
+/* default chat wallpaper (inline svg, no external file) */
+const DEFAULT_WALL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#0b1233"/><stop offset=".55" stop-color="#070a1e"/><stop offset="1" stop-color="#0d0726"/>
+</linearGradient>
+<g id="bub" stroke="#3a3f7d" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-23" y="-17" width="46" height="34" rx="9"/><path d="M-10 17l-4 10 13-10"/><path d="M-12 -5h24M-12 3h15"/></g>
+<g id="img" stroke="#3a3f7d" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-22" y="-17" width="44" height="34" rx="7"/><circle cx="-7" cy="-6" r="3.4"/><path d="M-22 11l13-11 9 8 7-6 15 9"/></g>
+<g id="doc" stroke="#3a3f7d" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-14 -19h18l10 10v28h-28z"/><path d="M4 -19v10h10"/><path d="M-8 -2h16M-8 5h16M-8 12h10"/></g>
+<g id="mic" stroke="#3a3f7d" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-7" y="-20" width="14" height="22" rx="7"/><path d="M-13 -2a13 13 0 0 0 26 0M0 11v8M-8 19h16"/></g>
+<g id="vid" stroke="#3a3f7d" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-22" y="-13" width="30" height="26" rx="6"/><path d="M8 -4l14-7v22L8 4z"/></g>
+<g id="phone" stroke="#3a3f7d" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-15 -16c-3 4-2 12 6 21s17 10 21 7l3-3-7-8-5 4c-3-2-6-5-8-8l4-5-8-7z"/></g>
+<g id="lock" stroke="#3a3f7d" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M0 -21l17 6v13c0 11-8 17-17 21-9-4-17-10-17-21v-13z"/><rect x="-7" y="-2" width="14" height="12" rx="2.5"/><path d="M-4 -2v-4a4 4 0 0 1 8 0v4"/></g>
+<g id="heart" stroke="#3a3f7d" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M0 14C-14 4-18-4-18-8a8 8 0 0 1 18-3 8 8 0 0 1 18 3c0 4-4 12-18 22z"/></g>
+<g id="user" stroke="#3a3f7d" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="0" cy="0" r="18"/><circle cx="0" cy="-5" r="6"/><path d="M-10 13a10 10 0 0 1 20 0"/></g>
+<g id="cloud" stroke="#3a3f7d" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-14 8a9 9 0 0 1 1-18 12 12 0 0 1 23 4 7 7 0 0 1-1 14z"/><path d="M0 16V-2M-6 4L0-2l6 6"/></g>
+<g id="spark"><path d="M0 -9 2.6 -2.6 9 0 2.6 2.6 0 9 -2.6 2.6 -9 0 -2.6 -2.6Z" fill="#4a4f95"/></g>
+</defs>
+<rect width="360" height="640" fill="url(#bg)"/>
+<path d="M-30 120C50 60 110 170 200 118S330 40 400 96" fill="none" stroke="#262a5c" stroke-width="1.6"/>
+<path d="M-30 470C60 420 130 520 220 470S340 400 400 450" fill="none" stroke="#262a5c" stroke-width="1.6"/>
+<use href="#bub" x="44" y="70" transform="rotate(-9 44 70)"/>
+<use href="#img" x="168" y="88" transform="rotate(6 168 88)"/>
+<use href="#spark" x="248" y="52" transform="scale(.9)"/>
+<use href="#bub" x="292" y="150" transform="rotate(8 292 150) scale(.92)"/>
+<use href="#spark" x="96" y="182" transform="scale(.8)"/>
+<use href="#doc" x="130" y="212" transform="rotate(-6 130 212)"/>
+<use href="#mic" x="236" y="196" transform="scale(.9)"/>
+<use href="#vid" x="300" y="286" transform="rotate(4 300 286) scale(.92)"/>
+<use href="#bub" x="52" y="300" transform="rotate(-5 52 300)"/>
+<use href="#lock" x="86" y="368" transform="scale(.9)"/>
+<use href="#spark" x="186" y="336" transform="scale(.85)"/>
+<use href="#phone" x="268" y="386" transform="rotate(-8 268 386) scale(.9)"/>
+<use href="#heart" x="150" y="430" transform="scale(.85)"/>
+<use href="#cloud" x="300" y="470" transform="scale(.9)"/>
+<use href="#bub" x="58" y="510" transform="rotate(6 58 510) scale(.9)"/>
+<use href="#spark" x="128" y="486" transform="scale(.75)"/>
+<use href="#user" x="196" y="540" transform="scale(.95)"/>
+<use href="#heart" x="292" y="580" transform="scale(.7)"/>
+<use href="#spark" x="36" y="600" transform="scale(.7)"/>
+</svg>`;
+const DEFAULT_WALL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEFAULT_WALL_SVG);
+
+/* ---------------------- state ---------------------- */
+const DEFAULTS = {
+  chatStyle: 'whatsapp', accent: '#c8c8c8', wallpaper: null, notifPreview: true,
+  notifications: true, typingIndicator: true, readReceipts: true, showOnline: true,
+  mediaQuality: 'Standard', autoDownload: true, classicFontSize: 14.5
+};
+let DB = loadDB();
+
+/* ==================== BACKEND BRIDGE — Cloudflare Worker ==================== */
+/* Worker URL yahan badlo (ya console me: localStorage.setItem('wc_api','https://...') ) */
+let WC_API = localStorage.getItem('wc_api') || 'https://chat-backend.bhavy.workers.dev';
+let WC_TOKEN = localStorage.getItem('wc_token') || '';
+
+function wcUrl(p) { return WC_API.replace(/\/$/, '') + p; }
+function wcAuth() { return WC_TOKEN ? { Authorization: 'Bearer ' + WC_TOKEN } : {}; }
+
+async function wcApi(path, opts) {
+  opts = opts || {};
+  const headers = Object.assign({}, wcAuth());
+  let body;
+  if (opts.json !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(opts.json); }
+  else if (opts.form) { body = opts.form; }
+  const res = await fetch(wcUrl(path), { method: opts.method || 'GET', headers, body });
+  const text = await res.text();
+  let data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch (e) { data = {}; }
+  if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+  return data;
+}
+
+function wcUserToLocal(u) {
+  return {
+    id: u.id,
+    name: u.displayName || u.username,
+    phone: u.phone || u.username,
+    bio: u.about || '',
+    avatar: u.avatarUrl || null,
+    color: '#c8c8c8',
+    pw: null
+  };
+}
+
+function wcEnsureUser(u) {
+  if (!u || !u.id) return null;
+  let local = DB.users.find(function (x) { return x.id === u.id; });
+  if (!local) { local = wcUserToLocal(u); DB.users.push(local); }
+  else {
+    if (u.displayName) local.name = u.displayName;
+    if (u.phone) local.phone = u.phone;
+    if (u.about !== undefined) local.bio = u.about;
+    if (u.avatarUrl) local.avatar = u.avatarUrl;
+  }
+  return local;
+}
+
+function wcMsgToLocal(m) {
+  const out = {
+    id: m.id,
+    from: m.senderId,
+    text: m.body || '',
+    at: m.createdAt,
+    reacts: [],
+    seen: true,
+    type: m.type === 'text' ? 'text' : m.type
+  };
+  if (m.mediaKey) {
+    out.media = { name: m.body || 'file', size: 0, dataUrl: wcUrl(m.mediaUrl), ext: '' };
+  }
+  return out;
+}
+
+function wcConvToLocal(conv) {
+  const others = conv.members.filter(function (m) { return m.id !== DB.me; });
+  const isGroup = conv.type === 'group';
+  return {
+    id: conv.id,
+    type: isGroup ? 'group' : 'dm',
+    name: isGroup ? (conv.title || 'Group') : undefined,
+    dp: conv.avatarUrl || null,
+    owner: conv.createdBy,
+    admins: [],
+    members: conv.members.map(function (m) { return m.id; }),
+    peerId: isGroup ? undefined : (others[0] ? others[0].id : null),
+    limit: 50, adminOnly: false, slow: 0,
+    media: { image: true, video: true, doc: true },
+    bans: {}, mutes: {}, lastSent: {},
+    msgs: [],
+    pinned: false, muted: false, locked: false,
+    unread: conv.unreadCount || 0,
+    createdAt: conv.createdAt
+  };
+}
+
+async function wcSyncConversations() {
+  if (!WC_TOKEN) return;
+  const data = await wcApi('/api/conversations');
+  (data.conversations || []).forEach(function (conv) {
+    conv.members.forEach(function (m) {
+      wcEnsureUser({ id: m.id, displayName: m.displayName, username: m.username, avatarUrl: m.avatarUrl });
+    });
+    let chat = DB.chats.find(function (c) { return c.id === conv.id; });
+    if (!chat) { chat = wcConvToLocal(conv); DB.chats.push(chat); }
+    else { chat.unread = conv.unreadCount || 0; }
+    if (conv.lastMessage && !chat.msgs.some(function (x) { return x.id === conv.lastMessage.id; })) {
+      chat.msgs.push(wcMsgToLocal(conv.lastMessage));
+    }
+  });
+  saveDB();
+}
+
+function wcSetSession(data) {
+  WC_TOKEN = data.token;
+  localStorage.setItem('wc_token', WC_TOKEN);
+  localStorage.setItem('wc_api', WC_API);
+  const u = wcEnsureUser(data.user);
+  DB.me = u.id;
+  saveDB();
+}
+
+async function wcLogin(phone, pw) {
+  const data = await wcApi('/api/auth/login', { method: 'POST', json: { identifier: phone, password: pw } });
+  wcSetSession(data);
+  await wcSyncConversations();
+  return data.user;
+}
+
+async function wcSignup(name, phone, pw, bio) {
+  const data = await wcApi('/api/auth/register', {
+    method: 'POST',
+    json: { username: phone, password: pw, displayName: name, phone: phone, about: bio || '' }
+  });
+  wcSetSession(data);
+  await wcSyncConversations();
+  return data.user;
+}
+
+async function wcBoot() {
+  if (!WC_TOKEN || !DB.me) return;
+  try {
+    const data = await wcApi('/api/me');
+    const u = wcEnsureUser(data.user);
+    DB.me = u.id;
+    await wcSyncConversations();
+    render();
+  } catch (e) {
+    if (/401|Invalid|expired/i.test(e.message)) {
+      WC_TOKEN = '';
+      localStorage.removeItem('wc_token');
+      DB.me = null;
+      saveDB();
+      go('/welcome');
+      render();
+    }
+  }
+}
+
+async function wcUploadDataUrl(dataUrl, name) {
+  const blob = await (await fetch(dataUrl)).blob();
+  const form = new FormData();
+  form.append('file', blob, name || 'file');
+  const res = await fetch(wcUrl('/api/upload'), { method: 'POST', headers: wcAuth(), body: form });
+  const data = await res.json().catch(function () { return {}; });
+  if (!res.ok) throw new Error(data.error || 'upload failed');
+  return data.key;
+}
+
+async function wcPushMessage(chat, msg) {
+  if (!WC_TOKEN || !chat || !chat.id) return;
+  try {
+    let payload = { conversationId: chat.id, type: 'text', body: msg.text || '' };
+    if (msg.media && msg.media.dataUrl) {
+      const key = await wcUploadDataUrl(msg.media.dataUrl, msg.media.name);
+      const kind = (msg.type === 'image' || msg.type === 'video') ? msg.type : 'file';
+      payload = { conversationId: chat.id, type: kind, body: msg.media.name || '', mediaKey: key };
+    }
+    await wcApi('/api/messages', { method: 'POST', json: payload });
+  } catch (e) {
+    toast('Send failed: ' + e.message);
+  }
+}
+
+async function wcLoadMessages(chatId) {
+  if (!WC_TOKEN) return;
+  try {
+    const data = await wcApi('/api/conversations/' + encodeURIComponent(chatId) + '/messages?limit=100');
+    const chat = DB.chats.find(function (c) { return c.id === chatId; });
+    if (!chat) return;
+    const have = {};
+    chat.msgs.forEach(function (m) { have[m.id] = 1; });
+    (data.messages || []).forEach(function (m) { if (!have[m.id]) chat.msgs.push(wcMsgToLocal(m)); });
+    chat.msgs.sort(function (a, b) { return a.at - b.at; });
+    chat.unread = 0;
+    saveDB();
+    if (location.hash === '#/chat/' + chatId) render();
+    wcApi('/api/conversations/' + encodeURIComponent(chatId) + '/read', { method: 'POST' }).catch(function () { });
+  } catch (e) { }
+}
+
+let WC_SOCKET = null, WC_SOCKET_CHAT = null;
+function wcOpenSocket(chatId) {
+  if (!WC_TOKEN || !chatId) return;
+  if (WC_SOCKET && WC_SOCKET_CHAT === chatId) return;
+  try { if (WC_SOCKET) WC_SOCKET.close(); } catch (e) { }
+  WC_SOCKET_CHAT = chatId;
+  const base = WC_API.replace(/^http/, 'ws').replace(/\/$/, '');
+  WC_SOCKET = new WebSocket(base + '/api/ws?conversationId=' + encodeURIComponent(chatId) + '&token=' + encodeURIComponent(WC_TOKEN));
+  WC_SOCKET.onmessage = function (ev) {
+    let d; try { d = JSON.parse(ev.data); } catch (e) { return; }
+    if (d.type !== 'message' || !d.message) return;
+    const chat = DB.chats.find(function (c) { return c.id === d.message.conversationId; });
+    if (!chat) return;
+    if (chat.msgs.some(function (x) { return x.id === d.message.id; })) return;
+    chat.msgs.push(wcMsgToLocal(d.message));
+    if (location.hash === '#/chat/' + chat.id) { chat.unread = 0; render(); }
+    else { chat.unread = (chat.unread || 0) + 1; }
+    saveDB();
+  };
+  WC_SOCKET.onclose = function () {
+    if (WC_SOCKET_CHAT === chatId) {
+      WC_SOCKET = null;
+      setTimeout(function () { if (location.hash === '#/chat/' + chatId) wcOpenSocket(chatId); }, 4000);
+    }
+  };
+}
+
+async function wcFindUser(phone) {
+  const data = await wcApi('/api/users/search?q=' + encodeURIComponent(phone));
+  const hit = (data.users || []).find(function (u) { return u.phone === phone || u.username === phone; });
+  return hit ? wcEnsureUser(hit) : null;
+}
+
+async function wcStartDirect(peerId) {
+  const data = await wcApi('/api/conversations', { method: 'POST', json: { type: 'direct', memberIds: [peerId] } });
+  const conv = data.conversation;
+  conv.members.forEach(function (m) { wcEnsureUser({ id: m.id, displayName: m.displayName, username: m.username, avatarUrl: m.avatarUrl }); });
+  let chat = DB.chats.find(function (c) { return c.id === conv.id; });
+  if (!chat) { chat = wcConvToLocal(conv); DB.chats.push(chat); }
+  saveDB();
+  return chat;
+}
+
+/* --- auth + search handled here so the original local-only code never runs --- */
+document.addEventListener('click', function (e) {
+  const el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el) return;
+  const act = el.dataset.act;
+
+  if (act === 'login') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const phone = ($('#lPhone') || {}).value ? $('#lPhone').value.trim() : '';
+    const pw = ($('#lPw') || {}).value ? $('#lPw').value : '';
+    const err = $('#err');
+    if (!/^\d{10}$/.test(phone)) { err.textContent = 'Enter a 10-digit phone number.'; return; }
+    if (!pw) { err.textContent = 'Enter your password.'; return; }
+    err.textContent = 'Logging in…';
+    wcLogin(phone, pw)
+      .then(function (user) { go('/chats'); render(); toast('Welcome back, ' + (user.displayName || '').split(' ')[0]); })
+      .catch(function (ex) { err.textContent = ex.message; });
+    return;
+  }
+
+  if (act === 'signup-done') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const p1 = $('#fPw').value, p2 = $('#fPw2').value, err = $('#err');
+    if (p1.length < 8) { err.textContent = 'Password kam se kam 8 characters.'; return; }
+    if (p1 !== p2) { err.textContent = 'Passwords do not match.'; return; }
+    err.textContent = 'Creating account…';
+    wcSignup(SIGNUP.name, SIGNUP.phone, p1, SIGNUP.bio)
+      .then(function () {
+        SIGNUP = { name: '', phone: '', bio: '', avatar: null, step: 1 };
+        go('/chats'); render(); toast('Account ban gaya');
+      })
+      .catch(function (ex) { err.textContent = ex.message; });
+    return;
+  }
+
+  if (act === 'logout') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    WC_TOKEN = '';
+    localStorage.removeItem('wc_token');
+    DB.me = null;
+    saveDB();
+    go('/welcome'); render();
+    return;
+  }
+
+  if (act === 'nc-search') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const v = ($('#ncPhone') ? $('#ncPhone').value : '').trim();
+    NC.q = v; NC.res = null; NC.err = '';
+    if (!/^\d{10}$/.test(v)) { NC.err = 'Enter a 10-digit phone number.'; render(); return; }
+    wcFindUser(v)
+      .then(function (u) {
+        if (!u) { NC.err = 'User not found'; render(); return; }
+        if (u.id === DB.me) { NC.err = 'This is your own number.'; render(); return; }
+        NC.res = u; render();
+      })
+      .catch(function () { NC.err = 'Network error — try again'; render(); });
+    return;
+  }
+
+  if (act === 'start-chat') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const uid_ = el.dataset.uid;
+    wcStartDirect(uid_)
+      .then(function (chat) { render(); go('/chat/' + chat.id); })
+      .catch(function (ex) { toast('Could not start chat: ' + ex.message); });
+    return;
+  }
+}, true);
+
+/* PWA: service worker */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () { });
+  });
+}
+/* ================== END BACKEND BRIDGE ================== */
+
+let SIGNUP = { name: '', phone: '', bio: '', avatar: null, step: 1 };
+let SEARCH = '';
+let REPLY = null;      // {name, text}
+let PENDING = null;    // {type,name,size,dataUrl}
+let EMOJI_OPEN = false;
+let CHAT_SEARCH = '';
+let SEARCH_OPEN = false;   // in-chat search bar
+let OPEN_CHAT_ID = null;   // per-chat UI state reset ke liye
+let TYPING = { chatId: null };
+let EP = null;             // edit-profile draft
+let QRSTREAM = null, QRSTOP = true;
+let DRAFT_FS = null;
+let ONCE = false;
+let WALLPICK = null;       // wallpaper target: null = all, else chat id
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) { const d = JSON.parse(raw); d.settings = Object.assign({}, DEFAULTS, d.settings || {}); return d; }
+  } catch (e) { }
+  return seed();
+}
+let LAST_QUOTA_TOAST = 0;
+function saveDB() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); return true; }
+  catch (e) {
+    /* space khatam: sabse bhaari media dataUrl hata ke dobara try karo */
+    let freed = 0;
+    const strip = (limit) => {
+      for (const c of DB.chats) {
+        for (const m of (c.msgs || [])) {
+          if (freed >= limit) return;
+          if (m.media && m.media.dataUrl && m.media.dataUrl.length > 8000) { m.media.dataUrl = null; freed++; }
+        }
+      }
+    };
+    strip(8);
+    try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); return true; }
+    catch (e2) {
+      strip(40);
+      try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); return true; }
+      catch (e3) {
+        /* last resort: per-chat wallpapers hata ke try karo (global wallpaper rehne do) */
+        DB.chats.forEach(c => { c.wallpaper = null; });
+        const t = Date.now();
+        if (t - LAST_QUOTA_TOAST > 10000) { LAST_QUOTA_TOAST = t; toast('Storage full — delete some old media'); }
+        return false;
+      }
+    }
+  }
+}
+
+function seed() { return { users: [], me: null, chats: [], settings: Object.assign({}, DEFAULTS, {}), calls: [] }; }
+function seedOld() {
+  const mk = (name, phone, bio, color) => ({ id: uid(), name, phone, bio, avatar: null, color, pw: hash('123456') });
+  const a = mk('Aarav Mehta', '9876543210', 'Designer. Coffee first.', '#9fb8ff');
+  const b = mk('Sana Khan', '9876500011', 'Product manager', '#ffb46b');
+  const c = mk('Rohit Verma', '9876500022', 'Football & code', '#8de6c0');
+  const me = mk('Patel Bhavy', '9000000001', 'I am Developer of We Code', '#c8c8c8');
+  me.pw = hash('bhavy123');
+  const chats = [
+    { id: uid(), type: 'dm', peerId: a.id, msgs: [
+      { id: uid(), from: a.id, text: 'When will the frontend be ready?', at: now() - 36e5, reacts: [] },
+      { id: uid(), from: me.id, text: 'It will be done by tonight.', at: now() - 35e5, reacts: [], seen: true },
+      { id: uid(), from: a.id, text: 'This liquid glass look is really nice', at: now() - 9e5, reacts: [] }
+    ], pinned: true, muted: false, locked: false, unread: 1 },
+    { id: uid(), type: 'dm', peerId: b.id, msgs: [
+      { id: uid(), from: b.id, text: 'Can you talk for 5 minutes?', at: now() - 864e5, reacts: [] }
+    ], pinned: false, muted: false, locked: false, unread: 0 },
+    { id: uid(), type: 'dm', peerId: c.id, msgs: [], pinned: false, muted: false, locked: false, unread: 0 }
+  ];
+  return {
+    users: [me, a, b, c], me: null, chats,
+    settings: { chatStyle: 'whatsapp', accent: '#c8c8c8', wallpaper: null, notifPreview: true },
+    calls: [
+      { peerId: a.id, type: 'voice', dir: 'out', at: now() - 72e5, dur: 184 },
+      { peerId: b.id, type: 'video', dir: 'in', at: now() - 26e5, dur: 0 },
+      { peerId: c.id, type: 'voice', dir: 'in', at: now() - 864e5, dur: 62 }
+    ]
+  };
+}
+
+const me = () => DB.users.find(u => u.id === DB.me) || null;
+const userById = id => DB.users.find(u => u.id === id);
+const chatById = id => DB.chats.find(c => c.id === id);
+const chatTitle = c => c.type === 'group' ? c.name : (userById(c.peerId)?.name || 'Unknown');
+const chatPeer = c => c.type === 'group' ? null : userById(c.peerId);
+const lastMsg = c => c.msgs[c.msgs.length - 1];
+const chatTime = c => { const m = lastMsg(c); return m ? m.at : (c.createdAt || 0); };
+
+/* ---------------------- avatar ---------------------- */
+function avatarHTML(user, size = 44) {
+  if (!user) return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${size * .38}px">?</div>`;
+  const ini = user.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const bg = user.color || '#c8c8c8';
+  const inner = user.avatar ? `<img src="${user.avatar}" alt="">` : ini;
+  return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${size * .38}px;background:linear-gradient(140deg,${bg},#6a6a72)">${inner}</div>`;
+}
+
+/* ---------------------- icons ---------------------- */
+const I = {
+  check: `<svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg>`,
+  chats: `<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 21l1.9-5.1A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></svg>`,
+  watch: `<svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>`,
+  calls: `<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>`,
+  profile: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 16 0v1"/></svg>`,
+  back: `<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>`,
+  send: `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>`,
+  dots: `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>`,
+  qr: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>`,
+  gear: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>`,
+  video: `<svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>`,
+  emoji: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".9" fill="currentColor" stroke="none"/></svg>`,
+  clip: `<svg viewBox="0 0 24 24"><path d="M20.5 11.5 12 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>`,
+  reply: `<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg>`,
+  forward: `<svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 0 0 0 14h3"/></svg>`,
+  edit: `<svg viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16v4Z"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>`,
+  image: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>`,
+  camera: `<svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>`,
+  file: `<svg viewBox="0 0 24 24"><path d="M14 3H7v18h10V8z"/><path d="M14 3v5h5"/></svg>`,
+  user: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 16 0v1"/></svg>`,
+  search: `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.3-4.3"/></svg>`,
+  mute: `<svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-9.3-5"/><path d="M6 9v4l-2 4h13"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="m3 3 18 18"/></svg>`,
+  palette: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="9.5" cy="15" r="1.1" fill="currentColor" stroke="none"/></svg>`,
+  broom: `<svg viewBox="0 0 24 24"><path d="M15 3 9 9l6 6 6-6z"/><path d="m9 9-5 5 3 3 5-5"/></svg>`,
+  block: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>`,
+  lock: `<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`,
+  bell: `<svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>`,
+  eye: `<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>`,
+  eyeoff: `<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6c1.7 0 3.2.4 4.5 1M22 12s-3.6 6-10 6c-1.7 0-3.2-.4-4.5-1"/><path d="m3 3 18 18"/></svg>`,
+  x: `<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>`,
+  chevron: `<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`,
+  textsize: `<svg viewBox="0 0 24 24"><path d="M3 19 7.5 5 12 19"/><path d="M4.8 14.5h5.4"/><path d="M17 8.5v7M14.8 10.7 17 8.5l2.2 2.2"/><path d="M14.8 13.3 17 15.5l2.2-2.2"/></svg>`,
+  send2: `<svg viewBox="0 0 24 24"><path d="M4 12 20 4l-8 16-2-6z"/></svg>`,
+  rotate: `<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>`,
+  chatbub: `<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1.2-4.2A8 8 0 1 1 21 12Z"/></svg>`,
+  speed: `<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 12 17 7"/></svg>`,
+  fit: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9h8v6H8z"/></svg>`,
+  sun: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>`,
+  vol: `<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>`,
+  plus: `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`,
+  play: `<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>`,
+  users: `<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20v-1a6.5 6.5 0 0 1 13 0v1"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M17.5 14.4a6.5 6.5 0 0 1 4 5.6v1"/></svg>`
+};
+
+/* ---------------------- particle delete ---------------------- */
+function dissolve(el, done) {
+  const c = $('#fx'), ctx = c.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+  c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const r = el.getBoundingClientRect();
+  const n = Math.max(24, Math.min(160, Math.floor(r.width * r.height / 55)));
+  const parts = [];
+  for (let i = 0; i < n; i++) parts.push({
+    x: r.left + Math.random() * r.width, y: r.top + Math.random() * r.height,
+    vx: (Math.random() - .5) * 1.9, vy: (Math.random() - .5) * 1.9 - .5,
+    s: 1 + Math.random() * 2.6, col: Math.random() < .55 ? '210,210,215' : '120,120,132'
+  });
+  el.style.transition = 'opacity .16s, filter .16s';
+  el.style.opacity = '0'; el.style.filter = 'blur(3px)';
+  const t0 = performance.now();
+  (function frame(t) {
+    const p = Math.min(1, (t - t0) / 760);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const q of parts) {
+      q.x += q.vx; q.y += q.vy; q.vy += .022;
+      ctx.fillStyle = `rgba(${q.col},${(1 - p).toFixed(3)})`;
+      ctx.fillRect(q.x, q.y, q.s, q.s);
+    }
+    if (p < 1) requestAnimationFrame(frame);
+    else { ctx.clearRect(0, 0, innerWidth, innerHeight); done && done(); }
+  })(t0);
+}
+
+/* ---------------------- sheets ---------------------- */
+let SHEET = null;
+function closeSheet() { SHEET && SHEET.remove(); SHEET = null; }
+function openSheet(html) {
+  closeSheet();
+  const d = document.createElement('div');
+  d.className = 'sheet-bg';
+  d.innerHTML = `<div class="sheet"><div class="grab"></div>${html}</div>`;
+  d.addEventListener('click', e => { if (e.target === d) closeSheet(); });
+  document.body.appendChild(d); SHEET = d;
+}
+function openDialog(html) {
+  closeSheet();
+  const d = document.createElement('div');
+  d.className = 'center-bg';
+  d.innerHTML = `<div class="dialog">${html}</div>`;
+  d.addEventListener('click', e => { if (e.target === d) closeSheet(); });
+  document.body.appendChild(d); SHEET = d;
+}
+
+/* chat lock PIN */
+function setPin(done) {
+  openDialog(`<h3>Set 4-digit PIN</h3>
+    <p>This PIN unlocks locked chats. Remember it — there is no reset option.</p>
+    <input class="input" id="pin1" inputmode="numeric" maxlength="4" placeholder="New PIN"
+      style="margin-bottom:10px;text-align:center;letter-spacing:.5em">
+    <input class="input" id="pin2" inputmode="numeric" maxlength="4" placeholder="Confirm PIN"
+      style="margin-bottom:16px;text-align:center;letter-spacing:.5em">
+    <div class="row"><button class="btn" data-act="pin-save">Save PIN</button>
+    <button class="btn ghost" data-act="close-sheet">Cancel</button></div>`);
+  SHEET._done = done;
+  setTimeout(() => $('#pin1')?.focus(), 60);
+}
+function askPin(title, done) {
+  openDialog(`<h3>${esc(title)}</h3>
+    <p>Enter your 4-digit PIN.</p>
+    <input class="input" id="pinIn" inputmode="numeric" maxlength="4" placeholder="PIN"
+      style="margin-bottom:16px;text-align:center;letter-spacing:.5em">
+    <div class="row"><button class="btn" data-act="pin-check">Unlock</button>
+    <button class="btn ghost" data-act="close-sheet">Cancel</button></div>`);
+  SHEET._done = done;
+  setTimeout(() => $('#pinIn')?.focus(), 60);
+}
+
+/* ---------------------- router ---------------------- */
+function go(path) { location.hash = path; }
+window.addEventListener('hashchange', render);
+window.addEventListener('DOMContentLoaded', () => { if (!location.hash) go(DB.me ? '/chats' : '/welcome'); render(); try { wcBoot(); } catch (e) { } });
+
+let ROUTE = '/';
+function render() {
+  ROUTE = (location.hash.slice(1) || '/').split('?')[0];
+  applyTheme();
+  /* page badalne pe bacha hua selection hatao */
+  try { const s = window.getSelection(); if (s) s.removeAllRanges(); } catch (e) { }
+  const app = $('#app');
+  const [base, arg] = ROUTE.slice(1).split('/');
+  const _sc = app.querySelector('.scroll'), _keep = (_sc && base !== 'chat' && window.__pb === base) ? _sc.scrollTop : 0; window.__pb = base;
+  if (base !== 'scanqr') stopQr();
+
+  /* chat badalne pe reply/pending/emoji/search state reset */
+  const chatKey = base === 'chat' ? (arg || '') : null;
+  if (chatKey !== OPEN_CHAT_ID) {
+    REPLY = null; PENDING = null; EMOJI_OPEN = false; CHAT_SEARCH = ''; SEARCH_OPEN = false;
+  }
+  OPEN_CHAT_ID = chatKey;
+
+  if (!DB.me && !['welcome', 'signup', 'login'].includes(base)) { location.hash = '/welcome'; return; }
+
+  switch (base) {
+    case 'welcome': app.innerHTML = viewWelcome(); break;
+    case 'signup': app.innerHTML = viewSignup(); break;
+    case 'login': app.innerHTML = viewLogin(); break;
+    case 'chats': app.innerHTML = nav('chats') + viewChats(); break;
+    case 'chat': app.innerHTML = viewChat(arg); afterChat(arg); break;
+    case 'calls': app.innerHTML = nav('calls') + viewCalls(); break;
+    case 'watch': app.innerHTML = nav('watch') + viewWatch(); break;
+    case 'watchplay': app.innerHTML = viewWatchPlay(); afterWatchPlay(); break;
+    case 'scanqr': app.innerHTML = viewScanQr(); afterScanQr(); break;
+    case 'newchat': app.innerHTML = viewNewChat(); break;
+    case 'profile': app.innerHTML = nav('profile') + viewProfile(); break;
+    case 'settings': app.innerHTML = viewSettings(); break;
+    case 'info': app.innerHTML = viewInfo(arg); break;
+    case 'join': app.innerHTML = ''; setTimeout(() => { joinByCode(arg); if (location.hash.startsWith('#/join')) go('/chats'); }, 0); break;
+    case 'newgroup': app.innerHTML = viewNewGroup(); break;
+    case 'group': app.innerHTML = viewGroup(arg); break;
+    default: app.innerHTML = nav('chats') + viewChats();
+  }
+  if (_keep) { const n = app.querySelector('.scroll'); if (n) n.scrollTop = _keep; }
+}
+function applyTheme() { document.documentElement.style.setProperty('--accent', (DB.settings || {}).accent || '#c8c8c8'); }
+
+/* ---------------------- nav ---------------------- */
+function nav(active) {
+  const u = me();
+  const tab = (id, label, icon) =>
+    `<a class="tab ${active === id ? 'active' : ''}" href="#/${id}">${icon}<span>${label}</span></a>`;
+  return `<header class="nav">
+    <div class="nav-top">
+      <div><div class="brand">WE CHAT</div><div class="brand-sub">WE CODE</div></div>
+      <div class="spacer"></div>
+      <a class="icon-btn" href="#/profile" aria-label="Profile">${avatarHTML(u, 34)}</a>
+    </div>
+    <nav class="tabs">
+      ${tab('chats', 'Chats', I.chats)}${tab('watch', 'We Watch', I.watch)}
+      ${tab('calls', 'Calls', I.calls)}${tab('profile', 'Profile', I.profile)}
+    </nav>
+  </header>`;
+}
+
+/* ---------------------- welcome / auth ---------------------- */
+function viewWelcome() {
+  return `<div class="auth">
+    <div style="text-align:center;margin-bottom:28px">
+      <div class="logo-box">${ICON_SVG}</div>
+      <h1>WE CHAT</h1>
+      <p class="sub">Private messaging. Built by WE CODE.</p>
+    </div>
+    <button class="btn" data-act="go" data-to="/signup" style="margin-bottom:10px">Create Account</button>
+    <button class="btn ghost" data-act="go" data-to="/login">Login</button>
+  </div>`;
+}
+
+function viewSignup() {
+  const s = SIGNUP;
+  if (s.step === 1) {
+    return `<div class="auth">
+      <h1>Create account</h1>
+      <p class="sub">Step 1 of 2</p>
+      <div class="avatar-pick avatar" id="dpBox" style="cursor:pointer;background:linear-gradient(140deg,#c8c8c8,#6a6a72)">
+        ${s.avatar ? `<img src="${s.avatar}" alt="">` : '<span style="font-size:26px;color:#000">+</span>'}
+        <span class="badge">📷</span>
+      </div>
+      <input type="file" id="dpInput" accept="image/*" hidden>
+      <div class="field"><label>Full name</label>
+        <input class="input" id="fName" placeholder="Your name" value="${esc(s.name)}"></div>
+      <div class="field"><label>Phone number</label>
+        <input class="input" id="fPhone" inputmode="numeric" placeholder="10 digit number" value="${esc(s.phone)}"></div>
+      <div class="field"><label>Bio</label>
+        <textarea class="input" id="fBio" placeholder="About you (optional)">${esc(s.bio)}</textarea></div>
+      <div class="err" id="err"></div>
+      <button class="btn" data-act="signup-next">Continue</button>
+      <p style="text-align:center;margin-top:16px"><a class="link" href="#/login">Already have an account?</a></p>
+    </div>`;
+  }
+  return `<div class="auth">
+    <h1>Set password</h1>
+    <p class="sub">Step 2 of 2 — keep it safe, there is no password recovery.</p>
+    <div class="field"><label>Password</label>
+      <div class="pwrap"><input class="input" id="fPw" type="password" placeholder="Minimum 6 characters">
+      <button class="eye" data-act="eye" data-t="fPw" aria-label="Show password">${I.eye}</button></div></div>
+    <div class="field"><label>Confirm password</label>
+      <div class="pwrap"><input class="input" id="fPw2" type="password" placeholder="Repeat password">
+      <button class="eye" data-act="eye" data-t="fPw2" aria-label="Show password">${I.eye}</button></div></div>
+    <div class="err" id="err"></div>
+    <button class="btn" data-act="signup-done">Create account</button>
+    <p style="text-align:center;margin-top:16px"><a class="link" href="#" data-act="signup-back">Back</a></p>
+  </div>`;
+}
+
+function viewLogin() {
+  return `<div class="auth">
+    <h1>Welcome back</h1>
+    <p class="sub">Login with your phone number</p>
+    <div class="field"><label>Phone number</label>
+      <input class="input" id="lPhone" inputmode="numeric" placeholder="10 digit number"></div>
+    <div class="field"><label>Password</label>
+      <div class="pwrap"><input class="input" id="lPw" type="password" placeholder="Password">
+      <button class="eye" data-act="eye" data-t="lPw" aria-label="Show password">${I.eye}</button></div></div>
+    <div class="err" id="err"></div>
+    <button class="btn" data-act="login">Login</button>
+    <p style="text-align:center;margin-top:16px"><a class="link" href="#/signup">Create new account</a></p>
+  </div>`;
+}
+
+/* ---------------------- chats ---------------------- */
+function viewChats() {
+  const list = DB.chats.filter(c => !c.locked)
+    .sort((a, b) => (b.pinned - a.pinned) || (chatTime(b) - chatTime(a)));
+
+  const rows = list.map(c => {
+    const p = chatPeer(c), m = lastMsg(c);
+    let preview = 'Tap to start chatting';
+    if (m) {
+      if (m.deleted) preview = 'This message was deleted';
+      else {
+        const body = m.type === 'image' ? '📷 Photo' : m.type === 'video' ? '🎬 Video'
+          : m.type === 'doc' ? '📄 ' + (m.media?.name || 'Document') : m.type === 'poll' ? '📊 Poll' : m.text;
+        preview = (m.from === DB.me ? 'You: ' : '') + body;
+      }
+    }
+    return `<div class="chat-row" data-act="open-chat" data-id="${c.id}">
+      ${avatarHTML(p || { name: c.name, avatar: c.dp }, 46)}
+      <div class="mid">
+        <div class="nm"><b>${esc(chatTitle(c))}</b><span>${m ? hhmm(m.at) : ''}</span></div>
+        <div class="last">${esc(preview)}</div>
+      </div>
+      ${c.unread ? `<span class="badge-n">${c.unread}</span>` : ''}
+    </div>`;
+  }).join('');
+
+  const q = SEARCH.trim();
+  const lockedCount = DB.chats.filter(c => c.locked).length;
+
+  return `<div class="screen">
+    <div class="scroll">
+      ${lockedCount ? `<div class="list-item" data-act="locked-list">
+        <span class="ic">${I.lock}</span>
+        <div class="txt"><b>Locked chats</b><small>${lockedCount} chats · unlock with PIN</small></div>
+        <span class="val">›</span></div>` : ''}
+      ${rows || `<div class="empty">No chats yet.<br>Tap the + button, enter a phone number and start chatting.</div>`}
+    </div>
+    <button class="fab" data-act="fab" aria-label="New chat">${I.plus}</button>
+  </div>`;
+}
+
+/* ---------------------- new chat ---------------------- */
+let NC = { q: '', res: null, err: '' };
+function viewNewChat() {
+  const u = NC.res;
+  return `<div class="screen">
+    <div class="chat-head">
+      <button class="icon-btn" data-act="go" data-to="/chats">${I.back}</button>
+      <div class="mid"><b>New chat</b><small>Find a user by phone number</small></div>
+    </div>
+    <div class="scroll">
+      <div class="pad" style="padding-top:18px">
+        <div class="field">
+          <label>Phone number</label>
+          <input class="input" id="ncPhone" inputmode="numeric" maxlength="10"
+            placeholder="10 digit number" value="${esc(NC.q)}">
+        </div>
+        <button class="btn" data-act="nc-search" style="margin-top:12px">Search</button>
+      </div>
+      ${NC.err ? `<div class="nc-err">${esc(NC.err)}</div>` : ''}
+      ${u ? `<div class="pad">
+        <div class="glass" style="border-radius:22px;padding:20px;text-align:center">
+          ${avatarHTML(u, 68)}
+          <div style="font-weight:700;margin-top:12px;font-size:16px">${esc(u.name)}</div>
+          <div style="font-size:12.5px;color:var(--silver-dim)">${esc(u.phone)}</div>
+          ${u.bio ? `<div style="font-size:12px;color:var(--silver-dim);margin-top:6px">${esc(u.bio)}</div>` : ''}
+          <button class="btn" data-act="start-chat" data-uid="${u.id}" style="margin-top:16px">Add &amp; Chat</button>
+        </div>
+      </div>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ---------------------- chat ---------------------- */
+function linkOf(text) {
+  const m = String(text || '').match(/https?:\/\/[^\s]+/);
+  return m ? m[0] : null;
+}
+
+function renderMsg(m, style, c) {
+  if (m.type === 'sticker') return `<div class="msg ${m.from === DB.me ? 'out' : 'in'} stk" data-mid="${m.id}">${esc(m.text)}</div>`;
+  if (m.type === 'sys') return `<div class="daysep">${esc(m.text)}</div>`;
+  const out = m.from === DB.me;
+  const cls = out ? 'out' : 'in';
+  if (m.deleted) {
+    return `<div class="msg ${cls}" data-mid="${m.id}"><i style="color:#777">This message was deleted</i>
+      <span class="meta">${hhmm(m.at)}</span></div>`;
+  }
+  const who = style === 'cl' ? `<span class="who">${esc(out ? 'You' : (userById(m.from)?.name || 'Unknown'))}</span>` : '';
+  const quote = m.replyTo ? `<span class="quote">${esc((m.replyTo.name || '') + ': ' + (m.replyTo.text || '').slice(0, 60))}</span>` : '';
+  const fwd = m.forwarded ? `<div class="fwd">↱ Forwarded</div>` : '';
+
+  let body = '';
+  const cleared = (kind) => `<div class="doc"><div class="dicon">${I.image}</div>
+      <div class="dmeta"><b>${kind} removed</b><small>${esc(m.media?.name || '')} · ${bytes(m.media?.size)}</small></div></div>`;
+  if (m.once) {
+    body = m.opened ? `<div class="doc"><div class="dicon">${I.eye}</div><div class="dmeta"><b>Opened</b><small>View once photo</small></div></div>`
+      : `<div class="doc" ${out ? '' : `data-act="once-open" data-c="${c?.id}" data-m="${m.id}"`}><div class="dicon">1</div><div class="dmeta"><b>View once photo</b><small>${out ? 'Sent' : 'Tap to view'}</small></div></div>`;
+  } else if (m.type === 'image') {
+    body = m.media?.dataUrl
+      ? `<img class="media-img" src="${m.media.dataUrl}" alt="">`
+      : cleared('Photo');
+  } else if (m.type === 'video') {
+    body = m.media?.dataUrl
+      ? `<video class="media-vid" src="${m.media.dataUrl}" controls playsinline></video>`
+      : cleared('Video');
+  } else if (m.type === 'poll' && m.poll) {
+    const tot = m.poll.opts.reduce((s, o) => s + o.votes.length, 0);
+    body = `<div class="poll"><b>📊 ${esc(m.poll.q)}</b>${m.poll.opts.map((o, i) => `<div class="popt ${o.votes.includes(DB.me) ? 'me' : ''}" data-act="poll-vote" data-c="${c?.id}" data-m="${m.id}" data-i="${i}"><u class="pbar" style="width:${tot ? Math.round(o.votes.length / tot * 100) : 0}%"></u><span>${esc(o.t)}</span><em>${o.votes.length}</em></div>`).join('')}</div>`;
+  } else if (m.type === 'doc') {
+    body = `<div class="doc"><div class="dicon">${esc((m.media?.ext || 'FILE').slice(0, 4).toUpperCase())}</div>
+      <div class="dmeta"><b>${esc(m.media?.name || 'Document')}</b><small>${bytes(m.media?.size)}</small></div></div>`;
+  }
+
+  const url = linkOf(m.text);
+  const link = url ? `<span class="linkcard">${m.lp?.img ? `<img src="${esc(m.lp.img)}" style="width:100%;border-radius:8px;margin-bottom:4px" alt="">` : ''}<b>${esc(m.lp?.title || url.replace(/^https?:\/\//, '').split('/')[0])}</b>${esc(m.lp?.desc || url.slice(0, 60))}</span>` : '';
+  const fsz = m.fs ? Math.min(22, Math.max(11, parseFloat(m.fs) || 14.5)) : 0;
+  const txt = m.text ? `<div class="txt"${fsz ? ` style="font-size:${fsz}px"` : ''}>${mentionHTML(m.text)}</div>` : '';
+
+  const reacts = m.reacts?.length
+    ? `<div class="reacts">${[...new Set(m.reacts)].map(r => `<span>${esc(r)}</span>`).join('')}</div>` : '';
+  const tick = out ? `<span style="color:${m.seen ? '#7fd1ff' : '#888'}"> ${m.seen ? '✓✓' : '✓'}</span>` : '';
+
+  return `<div class="msg ${cls} ${m.edited ? 'edited' : ''}" data-mid="${m.id}">
+    ${who}${fwd}${quote}${body}${txt}${m.tr ? `<div class="tr">🌐 ${esc(m.tr.text)}</div>` : ''}${link}${reacts}
+    <span class="meta">${hhmm(m.at)}${tick}</span></div>`;
+}
+
+function viewChat(id) {
+  const c = chatById(id);
+  if (!c) return `<div class="big-empty"><div class="glyph">💬</div>Chat not found</div>`;
+  const p = chatPeer(c);
+  const style = DB.settings.chatStyle === 'classic' ? 'cl' : 'wa';
+  const customWall = c.wallpaper || DB.settings.wallpaper;
+  const wallUrl = customWall || DEFAULT_WALL;
+  const wall = 'has-wall';
+  const wallStyle = `style="--cl-fs:${DB.settings.classicFontSize || 14.5}px;background-image:url('${wallUrl}')"`;
+  const showTyping = TYPING.chatId === c.id && DB.settings.typingIndicator !== false;
+
+  const filtered = CHAT_SEARCH
+    ? c.msgs.filter(m => (m.text || '').toLowerCase().includes(CHAT_SEARCH.toLowerCase()))
+    : c.msgs;
+
+  let lastDay = '', parts = [];
+  filtered.forEach(m => {
+    const d = dayFull(m.at);
+    if (d !== lastDay) { parts.push(`<div class="daysep">${d}</div>`); lastDay = d; }
+    parts.push(renderMsg(m, style, c));
+  });
+
+  const replyBar = REPLY ? `<div class="reply-bar">
+      <div class="rb-txt"><b>${esc(REPLY.name)}</b><small>${esc(REPLY.text || 'Media')}</small></div>
+      <button class="x" data-act="clear-reply">✕</button></div>` : '';
+
+  const pendingBar = PENDING ? `<div class="pending">
+      ${PENDING.type === 'image' && PENDING.dataUrl ? `<img src="${PENDING.dataUrl}" alt="">` : `<div class="dicon" style="width:44px;height:44px">${esc((PENDING.ext || 'FILE').slice(0, 4).toUpperCase())}</div>`}
+      <div class="pmeta"><b>${esc(PENDING.name)}</b><small>${bytes(PENDING.size)} · ${PENDING.type}</small></div>
+      <button class="x" data-act="clear-pending" style="width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--silver-dim)">✕</button>
+    </div>` : '';
+
+  const emojis = ['😀','😁','😂','🤣','😊','😍','😘','😎','🤔','😅','😢','😭','😡','👍','👎','🙏','👏','🔥','❤️','💔','🎉','✨','💯','🙌','👌','🤝','😴','🤯','😇','🥳','😋','🫡'];
+
+  return `<div class="screen chat-screen ${wall} ${c.accent ? 'has-acc' : ''}" style="background-image:url('${wallUrl}');${c.accent ? '--accent:' + c.accent : ''}">
+    ${customWall ? `<div class="wall-bg" style="background-image:url('${customWall}')"></div>` : ''}
+    <div class="chat-head">
+      <button class="icon-btn" data-act="go" data-to="/chats">${I.back}</button>
+      ${avatarHTML(p || { name: c.name, avatar: c.dp }, 38)}
+      <div class="mid" ${c.type === 'group' ? `data-act="go" data-to="/group/${c.id}"` : ''}>
+        <b>${esc(chatTitle(c))}</b>
+        <small class="${p ? 'on' : ''}">${showTyping ? 'typing…' : (p ? 'online' : (c.members?.length || 0) + ' members')}</small>
+      </div>
+      <button class="icon-btn" data-act="call" data-uid="${p?.id || ''}" data-type="video" aria-label="Video call">${I.video}</button>
+      <button class="icon-btn" data-act="call" data-uid="${p?.id || ''}" data-type="voice" aria-label="Voice call">${I.phone}</button>
+      <button class="icon-btn" data-act="chat-menu" data-id="${c.id}">${I.dots}</button>
+    </div>
+
+    ${(() => { const pm = c.pinMsg && c.msgs.find(x => x.id === c.pinMsg && !x.deleted); return pm ? `<div class="pinbar" data-act="pin-go" data-m="${pm.id}">📌 <span>${esc(pm.text || 'Media')}</span></div>` : ''; })()}
+    ${SEARCH_OPEN ? `<div class="searchbar chat-searchbar" style="padding:8px 12px 4px">
+      <input class="input" id="chatSearchBox" placeholder="Search in chat" value="${esc(CHAT_SEARCH)}" data-act="chat-search">
+      <button class="icon-btn" data-act="close-chat-search" aria-label="Close search">${I.x}</button>
+    </div>` : ''}
+
+    <div class="chat-body">
+      <div class="thread ${style} ${wall}" id="thread" ${wallStyle}>
+        ${parts.length ? parts.join('') : `<div class="big-empty"><div class="glyph">👋</div>Say hello</div>`}
+        ${showTyping ? `<div class="typing-bubble" id="typingBubble"><i></i><i></i><i></i></div>` : ''}
+      </div>
+      <button class="scroll-btn" id="scrollBtn" data-act="scroll-bottom" aria-label="Scroll to bottom">${I.chevron}</button>
+    </div>
+
+    <div id="preComposer">${replyBar}${pendingBar}</div>
+    <div class="composer">
+      ${style === 'cl' ? `<button class="tool tsbtn" id="tsBtn" aria-label="Text size">${I.textsize}</button>` : ''}
+      <button class="tool" data-act="emoji" aria-label="Emoji">${I.emoji}</button>
+      <input class="input" id="msgInput" placeholder="Message" autocomplete="off">
+      <button class="tool" data-act="attach" aria-label="Attach">${I.clip}</button>
+      <button class="send" data-act="send" data-id="${c.id}">${I.send}</button>
+    </div>
+    <div class="emoji-panel ${EMOJI_OPEN ? 'open' : ''}" id="emojiPanel">
+      <div class="pnl-row">${['😂','❤️','🔥','👍','😭','🥳','😎','🙏','💯','🎉','😍','🤝'].map(e => `<button class="stk" data-act="stk-send" data-e="${e}">${e}</button>`).join('')}</div>
+      <div class="pnl-row">${qrList().map((t, i) => `<button data-act="qr-send" data-i="${i}">${esc(t)}</button>`).join('')}<button data-act="qr-add">＋</button><button data-act="qr-del">⌫</button></div>
+      <div class="emoji-grid">${emojis.map(e => `<button data-act="emoji-pick" data-e="${e}">${e}</button>`).join('')}</div>
+    </div>
+    <input type="file" id="pickImage" accept="image/*" hidden>
+    <input type="file" id="pickVideo" accept="video/*" hidden>
+    <input type="file" id="pickDoc" accept="*/*" hidden>
+  </div>`;
+}
+
+function afterChat(id) {
+  try { wcLoadMessages(id); wcOpenSocket(id); } catch (e) { }
+  { const c0 = chatById(id); if (c0) { let chg = false; c0.msgs.forEach(m => { if (m.from !== DB.me && m.from !== 'sys') { m.seenBy = m.seenBy || []; if (!m.seenBy.includes(DB.me)) { m.seenBy.push(DB.me); chg = true; } } }); if (chg) saveDB(); } }
+  { const c1 = chatById(id); c1?.msgs.forEach(m => { const u = m.text && linkOf(m.text); if (u && !m.lp && !m.lpTried) { m.lpTried = true;
+    fetch('https://api.microlink.io/?url=' + encodeURIComponent(u)).then(r => r.json()).then(j => { const dd = j?.data; if (dd && (dd.title || dd.image)) { m.lp = { title: dd.title || '', desc: (dd.description || '').slice(0, 90), img: dd.image?.url || '' }; saveDB(); if (location.hash === '#/chat/' + id) render(); } }).catch(() => { }); } }); }
+  const th = $('#thread');
+  if (th) th.scrollTop = th.scrollHeight;
+  const inp = $('#msgInput');
+  if (inp) {
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendMsg(id); } });
+    inp.addEventListener('input', () => { const c = chatById(id); if (c && c.type === 'group' && inp.value.endsWith('@')) openSheet(`<h3>Mention</h3>${c.members.filter(u => u !== DB.me).map(u => `<div class="opt" data-act="mention-pick" data-n="${esc(gName(u).split(' ')[0])}">${esc(gName(u))}</div>`).join('')}`); });
+  }
+  if (th) {
+    th.addEventListener('scroll', () => {
+      const btn = $('#scrollBtn');
+      if (!btn) return;
+      const far = th.scrollHeight - th.scrollTop - th.clientHeight > 160;
+      btn.classList.toggle('show', far);
+    });
+  }
+  /* classic: A button slide = sirf typed message ka size */
+  const ts = $('#tsBtn');
+  if (inp && DRAFT_FS) inp.style.fontSize = DRAFT_FS + 'px';
+  if (ts && inp) {
+    const NORMAL = parseFloat(DB.settings.classicFontSize) || 14.5;
+    let startY = 0, startSize = NORMAL, dragging = false;
+    ts.addEventListener('pointerdown', e => { e.preventDefault(); dragging = true; ts.classList.add('drag'); try { ts.setPointerCapture(e.pointerId); } catch (err) { } startY = e.clientY; startSize = DRAFT_FS || NORMAL; });
+    ts.addEventListener('pointermove', e => { if (!dragging) return; e.preventDefault(); DRAFT_FS = Math.round(Math.min(22, Math.max(11, startSize + (startY - e.clientY) * 0.06)) * 10) / 10; inp.style.fontSize = DRAFT_FS + 'px'; });
+    const stop = () => { if (!dragging) return; dragging = false; ts.classList.remove('drag'); if (DRAFT_FS) toast('Message size ' + Math.round(DRAFT_FS) + 'px'); };
+    ts.addEventListener('pointerup', stop); ts.addEventListener('pointercancel', stop); ts.addEventListener('pointerleave', stop);
+  }
+}
+
+function sendMsg(id) {
+  const inp = $('#msgInput');
+  const c = chatById(id); if (!c) return;
+  const text = inp ? inp.value.trim() : '';
+  if (!text && !PENDING) return;
+  if (c.type === 'group') { const er = gBlock(c); if (er) return toast(er); (c.lastSent = c.lastSent || {})[DB.me] = now(); }
+
+  const msg = { id: uid(), from: DB.me, text: text || '', at: now(), reacts: [], seen: false, replyTo: REPLY };
+  if (DRAFT_FS && DB.settings.chatStyle === 'classic') msg.fs = DRAFT_FS;
+  if (ONCE && PENDING && PENDING.type === 'image') msg.once = true; ONCE = false;
+  DRAFT_FS = null; if (inp) inp.style.fontSize = '';
+  if (PENDING) {
+    msg.type = PENDING.type;
+    msg.media = { name: PENDING.name, size: PENDING.size, dataUrl: PENDING.dataUrl, ext: PENDING.ext };
+  } else msg.type = 'text';
+
+  c.msgs.push(msg);
+  c.unread = 0; REPLY = null; PENDING = null; EMOJI_OPEN = false;
+  if (inp) inp.value = '';
+  saveDB();
+  try { wcPushMessage(c, msg); } catch (e) { }
+
+  const inThisChat = location.hash === '#/chat/' + id;
+  if (inThisChat) {
+    /* poora screen re-render na karo (blink hota tha) — sirf naya bubble jodo */
+    const pre = $('#preComposer'); if (pre) pre.innerHTML = '';
+    $('#emojiPanel')?.classList.remove('open');
+    appendMsgNode(id, msg);
+  } else render();
+
+  if (c.type === 'dm') {
+    setTimeout(() => {
+      const p = chatPeer(c); if (!p) return;
+      if (DB.settings.typingIndicator === false) return;
+      TYPING.chatId = id;
+      if (location.hash !== '#/chat/' + id) return;
+      const th = $('#thread');
+      if (th && !$('#typingBubble')) {
+        const d = document.createElement('div');
+        d.className = 'typing-bubble'; d.id = 'typingBubble';
+        d.innerHTML = '<i></i><i></i><i></i>';
+        th.appendChild(d); th.scrollTop = th.scrollHeight;
+      }
+      const sub = document.querySelector('.chat-head .mid small');
+      if (sub) { sub.textContent = 'typing…'; sub.classList.remove('on'); }
+    }, 450);
+    setTimeout(() => {
+      const p = chatPeer(c); if (!p) return;
+      const replies = ['Okay, got it.', 'Ok done 👍', 'Fine, let us talk tomorrow.', 'Nice!', 'Hmm, one minute.'];
+      const ch = chatById(id); if (!ch) return;
+      TYPING.chatId = null;
+      const rmsg = { id: uid(), from: p.id, type: 'text', text: replies[Math.floor(Math.random() * replies.length)], at: now(), reacts: [] };
+      ch.msgs.push(rmsg);
+      ch.msgs.forEach(m => { if (m.from === DB.me) m.seen = true; });
+      saveDB();
+      if (location.hash === '#/chat/' + id) {
+        $('#typingBubble')?.remove();
+        const sub = document.querySelector('.chat-head .mid small');
+        if (sub) { sub.textContent = 'online'; sub.classList.add('on'); }
+        appendMsgNode(id, rmsg);
+      }
+    }, 2200);
+  }
+}
+
+/* ek message ko thread me jodo, bina poora screen dobara banaye */
+function appendMsgNode(chatId, msg) {
+  const th = $('#thread'); const c = chatById(chatId);
+  if (!th || !c) return;
+  const style = DB.settings.chatStyle === 'classic' ? 'cl' : 'wa';
+  const wrap = document.createElement('div');
+  wrap.innerHTML = renderMsg(msg, style, c).trim();
+  const node = wrap.firstElementChild;
+  if (!node) return;
+  const bubble = $('#typingBubble');
+  if (bubble) th.insertBefore(node, bubble); else th.appendChild(node);
+  th.scrollTop = th.scrollHeight;
+}
+
+/* ---------------------- calls ---------------------- */
+function viewCalls() {
+  const rows = DB.calls.slice().sort((a, b) => b.at - a.at).map(c => {
+    const u = userById(c.peerId);
+    const dir = c.dir === 'out' ? '↗' : '↙';
+    const label = c.dur ? `${Math.floor(c.dur / 60)}m ${c.dur % 60}s` : 'Missed';
+    const col = c.dur ? 'var(--silver-dim)' : 'var(--danger)';
+    return `<div class="list-item" data-act="call" data-uid="${c.peerId}" data-type="${c.type}">
+      ${avatarHTML(u, 44)}
+      <div class="txt"><b>${esc(u?.name || 'Unknown')}</b>
+        <small style="color:${col}">${dir} ${c.type === 'video' ? 'Video' : 'Voice'} · ${label}</small></div>
+      <span class="val">${dayLabel(c.at)}</span></div>`;
+  }).join('');
+  return `<div class="screen"><div class="scroll">
+    <div class="section-title">Recent</div>
+    ${rows || `<div class="empty">No calls yet.</div>`}
+    <div class="pad" style="margin-top:10px"><button class="btn ghost" data-act="new-call">Start new call</button></div>
+  </div></div>`;
+}
+
+/* ---------------------- we watch ---------------------- */
+let WATCH = { file: null, url: null, name: '', size: 0, mode: null, friendId: null, connected: false, timer: null,
+  speed: 1, fit: 'contain', chatOpen: false, msgs: [], vol: 1, bright: 0 };
+function viewWatch() {
+  return `<div class="screen"><div class="scroll">
+    <div class="pad">
+      <div class="glass" style="border-radius:22px;padding:20px;text-align:center">
+        <div style="font-size:34px;margin-bottom:8px">🎬</div>
+        <div style="font-weight:700;font-size:16px;margin-bottom:4px">Watch Together</div>
+        <div style="font-size:12.5px;color:var(--silver-dim);margin-bottom:16px">
+          Pick a movie from your phone, then watch Solo or Duo.</div>
+        <input type="file" id="movieFile" accept="video/*" hidden>
+        <button class="btn" data-act="pick-movie">${WATCH.file ? 'Change movie' : 'Choose movie from device'}</button>
+        ${WATCH.file ? `<div class="wchip">
+          <span style="color:var(--ok);font-size:15px">✓</span>
+          <div style="flex:1;min-width:0"><b>${esc(WATCH.name)}</b><small>${bytes(WATCH.size)}</small></div>
+        </div>
+        <button class="btn" data-act="watch-play" style="margin-top:12px">${I.play} Play</button>` : ''}
+      </div>
+    </div>
+    <div class="section-title">How to watch</div>
+    <div class="pad" style="font-size:12px;color:var(--silver-dim);line-height:1.7">
+      <b style="color:var(--silver)">Solo</b> — watch alone, no request needed.<br>
+      <b style="color:var(--silver)">Duo</b> — send a request; watch together once they accept.
+    </div>
+    <div class="pad" style="font-size:11px;color:#55555c;line-height:1.6;margin-top:14px">
+      Note: DRM-protected movies (Netflix, Prime, Hotstar downloads) cannot play.
+      Only non-DRM local files work.</div>
+  </div></div>`;
+}
+
+function viewWatchPlay() {
+  if (!WATCH.url) return `<div class="screen"><div class="big-empty">Pick a movie first
+    <div style="margin-top:12px"><button class="btn" data-act="go" data-to="/watch">We Watch</button></div></div></div>`;
+  const f = WATCH.friendId ? userById(WATCH.friendId) : null;
+  const duo = WATCH.mode === 'duo';
+  const waiting = duo && !WATCH.connected;
+  const sub = duo
+    ? (WATCH.connected ? 'You + ' + (f?.name || 'Friend') + ' watching' : 'Request sent — waiting for ' + (f?.name || 'Friend'))
+    : 'Solo watching';
+  const fitLabel = WATCH.fit === 'contain' ? 'Fit' : WATCH.fit === 'cover' ? 'Fill' : 'Stretch';
+  return `<div class="screen">
+    <div class="chat-head">
+      <button class="icon-btn" data-act="wp-cancel" aria-label="Back">${I.back}</button>
+      <div class="mid"><b>${esc(WATCH.name || 'Movie')}</b><small id="wpSub">${esc(sub)}</small></div>
+      ${duo ? `<button class="icon-btn" data-act="wp-chat" aria-label="Chat">${I.chatbub}</button>` : ''}
+    </div>
+    <div class="player ui ${duo && WATCH.chatOpen ? 'chatopen' : ''}" id="wplayer">
+      <video id="wv" src="${WATCH.url}" playsinline preload="metadata" style="object-fit:${WATCH.fit}"></video>
+      <div class="dim" id="wpDim" style="opacity:${WATCH.bright}"></div>
+      <div class="ptools">
+        <button data-act="wp-rotate" aria-label="Rotate">${I.rotate}</button>
+        <button data-act="wp-fit" id="fitBtn">${fitLabel}</button>
+        <button data-act="wp-speed" id="spdBtn">${WATCH.speed}x</button>
+        ${duo ? `<button data-act="wp-chat" aria-label="Chat">${I.chatbub}</button>` : ''}
+      </div>
+      <div class="wpbar"><button data-act="wp-play" id="wpPlay">▶</button><span id="wpT">0:00</span>
+        <input type="range" id="wpSeek" min="0" max="1000" value="0"><span id="wpD">0:00</span>
+        <button data-act="wp-rx" aria-label="Reactions">😀</button><button data-act="wp-full" aria-label="Full screen">⛶</button>
+        <div class="wprx" id="wprx">${['❤️', '😂', '😮', '👏', '🔥'].map(e => `<button data-act="wp-rx-send" data-e="${e}">${e}</button>`).join('')}</div></div>
+      ${duo ? `<div class="wchat">
+        <div class="wc-head">${esc(f?.name || 'Chat')}</div>
+        <div class="wc-msgs" id="wchatMsgs"></div>
+        <div class="wc-in"><input id="wchatInput" placeholder="Message" autocomplete="off">
+          <button data-act="wchat-send" aria-label="Send">${I.send2}</button></div>
+      </div>` : ''}
+      ${waiting ? `<div class="wp-wait" id="wpWait"><div>
+        <div style="font-size:34px;margin-bottom:10px">📨</div>
+        <div style="font-weight:700;margin-bottom:6px">Request sent</div>
+        <div style="font-size:12.5px;color:var(--silver-dim);margin-bottom:16px">
+          ${esc(f?.name || 'Friend')} has to accept before you can watch together.</div>
+        <button class="btn ghost" data-act="wp-cancel">Cancel</button>
+      </div></div>` : ''}
+    </div>
+  </div>`;
+}
+
+function paintWatchChat() {
+  const box = $('#wchatMsgs'); if (!box) return;
+  box.innerHTML = WATCH.msgs.length
+    ? WATCH.msgs.map(m => `<div class="m ${m.me ? 'me' : ''}">${esc(m.text)}</div>`).join('')
+    : `<div style="font-size:11.5px;color:var(--silver-dim);text-align:center;padding:12px">Say something…</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function bindWatchUI() {
+  const pl = $('#wplayer'), v = $('#wv'); if (!pl || !v) return;
+  const wt = s => { s = Math.max(0, s | 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const seek = $('#wpSeek'), T = $('#wpT'), D = $('#wpD'), P = $('#wpPlay'); let drag = false, hide;
+  const ui = () => { pl.classList.add('ui'); clearTimeout(hide); hide = setTimeout(() => { if (!v.paused && !drag) pl.classList.remove('ui'); }, 3500); };
+  const upd = () => { if (!drag && v.duration) seek.value = v.currentTime / v.duration * 1000; T.textContent = wt(v.currentTime); D.textContent = wt(v.duration || 0); P.textContent = v.paused ? '▶' : '❚❚'; };
+  ['timeupdate', 'loadedmetadata', 'play', 'pause'].forEach(e => v.addEventListener(e, upd));
+  seek.addEventListener('input', () => { drag = true; if (v.duration) v.currentTime = seek.value / 1000 * v.duration; T.textContent = wt(v.currentTime); ui(); });
+  seek.addEventListener('change', () => { drag = false; ui(); });
+  let lastTap = 0, tapT;
+  const flash = d => { const el = document.createElement('div'); el.className = 'wpflash ' + (d < 0 ? 'l' : 'r'); el.textContent = d < 0 ? '−10s' : '+10s'; pl.appendChild(el); setTimeout(() => el.remove(), 600); };
+  pl.addEventListener('click', e => {
+    if (e.target.closest('.ptools,.wpbar')) return ui();
+    if (e.target.closest('.wchat,.wp-wait')) return;
+    const t = Date.now();
+    if (t - lastTap < 300) {
+      clearTimeout(tapT); lastTap = 0;
+      const r = pl.getBoundingClientRect(), land = pl.classList.contains('land');
+      const f = land ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width, d = f < .5 ? -10 : 10;
+      v.currentTime = Math.max(0, Math.min(v.duration || 1e9, v.currentTime + d)); flash(d); ui(); return;
+    }
+    lastTap = t; tapT = setTimeout(() => { pl.classList.contains('ui') ? pl.classList.remove('ui') : ui(); }, 300);
+  });
+  ui(); upd();
+  const cd = $('.wchat'), hd = $('.wc-head'); if (!cd || !hd) return;
+  const pos = () => { cd.style.transform = `translate(${WATCH.cx || 0}px,${WATCH.cy || 0}px)`; }; pos();
+  hd.addEventListener('pointerdown', e => {
+    e.preventDefault(); hd.setPointerCapture(e.pointerId);
+    const land = pl.classList.contains('land'), sx = e.clientX, sy = e.clientY, ox = WATCH.cx || 0, oy = WATCH.cy || 0;
+    const mv = ev => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy, lx = land ? dy : dx, ly = land ? -dx : dy;
+      WATCH.cx = Math.min(10, Math.max(-(pl.offsetWidth - cd.offsetWidth - 20), ox + lx));
+      WATCH.cy = Math.min(pl.offsetHeight - cd.offsetHeight - cd.offsetTop - 8, Math.max(-(cd.offsetTop - 8), oy + ly)); pos();
+    };
+    const up = () => { hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); };
+    hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+  });
+}
+
+function afterWatchPlay() {
+  const v = $('#wv');
+  if (v) {
+    v.volume = WATCH.vol;
+    v.playbackRate = WATCH.speed;
+    const pr = v.play(); if (pr && pr.catch) pr.catch(() => { });
+  }
+  paintWatchChat(); bindWatchUI();
+  if (WATCH.mode === 'duo' && !WATCH.connected) {
+    clearTimeout(WATCH.timer);
+    WATCH.timer = setTimeout(() => {
+      if (location.hash !== '#/watchplay') return;
+      WATCH.connected = true;
+      const nm = userById(WATCH.friendId)?.name || 'Friend';
+      const w = $('#wpWait'); if (w) w.remove();
+      const s = $('#wpSub'); if (s) s.textContent = 'You + ' + nm + ' watching';
+      WATCH.msgs.push({ me: false, text: nm + ' joined the watch party' });
+      paintWatchChat();
+      toast(nm + ' accepted the request');
+    }, 2600);
+  }
+}
+
+/* ---------------------- qr scan ---------------------- */
+function viewScanQr() {
+  return `<div class="screen">
+    <div class="chat-head">
+      <button class="icon-btn" data-act="qr-stop" aria-label="Back">${I.back}</button>
+      <div class="mid"><b>Scan QR code</b><small>Point the camera at a We Chat QR</small></div>
+    </div>
+    <div class="scroll"><div class="pad">
+      <div class="qr-frame">
+        <video id="qrVideo" playsinline muted autoplay></video>
+        <div class="qr-line"></div>
+      </div>
+      <div class="qr-status" id="qrStatus">Starting camera…</div>
+      <button class="btn ghost" data-act="go" data-to="/newchat" style="margin-top:16px">Enter number instead</button>
+    </div></div>
+  </div>`;
+}
+
+function stopQr() {
+  QRSTOP = true;
+  if (QRSTREAM) {
+    try { QRSTREAM.getTracks().forEach(t => t.stop()); } catch (e) { }
+    QRSTREAM = null;
+  }
+}
+
+async function afterScanQr() {
+  const v = $('#qrVideo'), st = $('#qrStatus');
+  if (!v || !st) return;
+  QRSTOP = false;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    st.textContent = 'Camera is not available in this browser. Enter the number instead.';
+    return;
+  }
+  try {
+    QRSTREAM = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    v.srcObject = QRSTREAM;
+    await v.play().catch(() => { });
+    if (!('BarcodeDetector' in window)) {
+      st.textContent = 'This browser cannot decode QR codes. Enter the number instead.';
+      return;
+    }
+    const det = new BarcodeDetector({ formats: ['qr_code'] });
+    st.textContent = 'Scanning… hold the QR inside the frame';
+    const tick = async () => {
+      if (QRSTOP || !document.querySelector('#qrVideo')) return;
+      try {
+        const codes = await det.detect(v);
+        if (codes && codes.length) {
+          const raw = String(codes[0].rawValue || '');
+          const num = (raw.match(/\d{10}/) || [])[0] || raw.trim();
+          stopQr();
+          NC.q = num; NC.res = null; NC.err = '';
+          const u = DB.users.find(x => x.phone === num);
+          if (!u) NC.err = 'User not found';
+          else if (u.id === DB.me) NC.err = 'This is your own number.';
+          else NC.res = u;
+          go('/newchat');
+          return;
+        }
+      } catch (e) { }
+      setTimeout(tick, 350);
+    };
+    tick();
+  } catch (e) {
+    st.textContent = 'Camera permission denied or unavailable. Enter the number instead.';
+  }
+}
+
+/* ---------------------- profile ---------------------- */
+function viewProfile() {
+  const u = me();
+  return `<div class="screen"><div class="scroll">
+    <div class="pad" style="text-align:center;padding-top:26px">${avatarHTML(u, 96)}</div>
+    <div class="profile-card glass">
+      <div style="font-size:20px;font-weight:700">${esc(u.name)}</div>
+      <div style="font-size:13px;color:var(--silver-dim);margin-top:3px">${esc(u.phone)}</div>
+      <div style="font-size:12.5px;color:var(--silver-dim);margin-top:9px">${esc(u.bio || 'No bio')}</div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="list-item" data-act="go" data-to="/settings"><span class="ic">${I.gear}</span>
+      <div class="txt"><b>Settings</b><small>Appearance, privacy, notifications</small></div></div>
+    <div class="list-item" data-act="my-qr"><span class="ic">${I.qr}</span>
+      <div class="txt"><b>My We QR</b><small>QR code for your phone number</small></div></div>
+    <div class="list-item" data-act="edit-profile"><span class="ic">${I.edit}</span>
+      <div class="txt"><b>Edit profile</b><small>Name, bio, photo</small></div></div>
+    <div class="pad" style="margin-top:18px"><button class="btn danger" data-act="logout">Logout</button></div>
+  </div></div>`;
+}
+
+/* ---------------------- settings ---------------------- */
+function viewSettings() {
+  const s = DB.settings;
+  const accents = ['#c8c8c8', '#7fb2ff', '#8de6c0', '#ffb46b', '#ff8fa3', '#c9a0ff'];
+  const perChat = DB.chats.filter(c => c.wallpaper).length;
+  const used = (() => { try { return (JSON.stringify(DB).length / 1024).toFixed(0); } catch (e) { return '0'; } })();
+  return `<div class="screen">
+    <div class="chat-head">
+      <button class="icon-btn" data-act="go" data-to="/profile">${I.back}</button>
+      <div class="mid"><b>Settings</b><small>${esc(me()?.name || '')}</small></div>
+    </div>
+    <div class="scroll">
+      <div class="section-title">Chat style</div>
+      <div class="pill-row">
+        <button class="pill ${s.chatStyle === 'whatsapp' ? 'sel' : ''}" data-act="style" data-v="whatsapp">We Chat</button>
+        <button class="pill ${s.chatStyle === 'classic' ? 'sel' : ''}" data-act="style" data-v="classic">Classic</button>
+      </div>
+      <div class="list-item"><span class="ic">${I.textsize}</span>
+        <div class="txt"><b>Text size</b><small>${(s.classicFontSize || 14.5)}px · Classic style only</small></div>
+        <input type="range" id="fsRange" min="11" max="22" step="0.5" value="${s.classicFontSize || 14.5}"
+          style="width:108px;-webkit-appearance:none;height:3px;background:rgba(255,255,255,.3);border-radius:2px">
+      </div>
+      <div class="section-title">Accent colour</div>
+      <div class="swatches">
+        ${accents.map(a => `<button class="swatch ${s.accent === a ? 'sel' : ''}" style="background:${a}" data-act="accent" data-v="${a}"></button>`).join('')}
+      </div>
+      <div class="section-title">Chat wallpaper</div>
+      <div class="list-item" data-act="wallpaper-all"><span class="ic">${I.image}</span>
+        <div class="txt"><b>Set for all chats</b><small>${s.wallpaper ? 'Wallpaper set for every chat' : 'Default black'}</small></div></div>
+      <div class="list-item" data-act="wallpaper-one"><span class="ic">${I.chats}</span>
+        <div class="txt"><b>Set for one chat</b><small>${perChat} chat${perChat === 1 ? '' : 's'} with their own wallpaper</small></div></div>
+      ${(s.wallpaper || perChat) ? `<div class="list-item" data-act="wallpaper-clear"><span class="ic">${I.x}</span>
+        <div class="txt"><b>Remove wallpapers</b><small>Back to default black</small></div></div>` : ''}
+      <input type="file" id="wallInput" accept="image/*" hidden>
+      <div class="section-title">Notifications</div>
+      <div class="list-item" data-act="toggle-notifications"><span class="ic">${I.bell}</span>
+        <div class="txt"><b>Notifications</b><small>Master switch for the whole app</small></div>
+        <div class="switch ${s.notifications ? 'on' : ''}"></div></div>
+      <div class="list-item" data-act="toggle-preview"><span class="ic">${I.bell}</span>
+        <div class="txt"><b>Message preview</b><small>Show sender name and message</small></div>
+        <div class="switch ${s.notifPreview ? 'on' : ''}"></div></div>
+      <div class="section-title">Privacy</div>
+      <div class="list-item" data-act="toggle-typing"><span class="ic">${I.emoji}</span>
+        <div class="txt"><b>Typing indicator</b><small>Show when someone is typing</small></div>
+        <div class="switch ${s.typingIndicator ? 'on' : ''}"></div></div>
+      <div class="list-item" data-act="toggle-receipts"><span class="ic">${I.check}</span>
+        <div class="txt"><b>Read receipts</b><small>Blue ticks for read messages</small></div>
+        <div class="switch ${s.readReceipts ? 'on' : ''}"></div></div>
+      <div class="list-item" data-act="toggle-online"><span class="ic">${I.user}</span>
+        <div class="txt"><b>Show online status</b><small>Others can see when you are online</small></div>
+        <div class="switch ${s.showOnline ? 'on' : ''}"></div></div>
+      <div class="section-title">Media</div>
+      <div class="list-item" data-act="toggle-autodownload"><span class="ic">${I.image}</span>
+        <div class="txt"><b>Auto-download media</b><small>Photos and documents open automatically</small></div>
+        <div class="switch ${s.autoDownload ? 'on' : ''}"></div></div>
+      <div class="section-title">Media quality</div>
+      <div class="pill-row">
+        <button class="pill ${s.mediaQuality === 'Standard' ? 'sel' : ''}" data-act="media-quality" data-v="Standard">Standard</button>
+        <button class="pill ${s.mediaQuality === 'HD' ? 'sel' : ''}" data-act="media-quality" data-v="HD">HD</button>
+      </div>
+      <div class="list-item" data-act="clear-media"><span class="ic">${I.broom}</span>
+        <div class="txt"><b>Clear media cache</b><small>Photos and videos in chats stay, storage frees up</small></div></div>
+      <div class="section-title">Data</div>
+      <div class="list-item"><span class="ic">${I.file}</span>
+        <div class="txt"><b>Storage used</b><small>${used} kB on this device</small></div></div>
+      <div class="list-item" data-act="reset"><span class="ic">${I.trash}</span>
+        <div class="txt"><b>Reset app data</b><small>Delete all chats, media and settings</small></div></div>
+      <div class="section-title">About</div>
+      <div class="list-item" data-act="about"><span class="ic">${I.gear}</span>
+        <div class="txt"><b>About We Chat</b><small>Version, developer, privacy</small></div></div>
+      <div class="stamp">WE CHAT · ${VERSION}</div>
+    </div>
+  </div>`;
+}
+
+/* ---------------------- chat info ---------------------- */
+/* ===== GROUPS v1 ===== */
+const gRole = (c, u = DB.me) => c.owner === u ? 'owner' : (c.admins || []).includes(u) ? 'admin' : 'member';
+const gIsAdmin = (c, u = DB.me) => gRole(c, u) !== 'member';
+const gMuted = (c, u) => ((c.mutes || {})[u] || 0) > now();
+const gBanned = (c, u) => { const b = (c.bans || {})[u]; return b !== undefined && (b === 0 || b > now()); };
+const gCan = (c, t) => gIsAdmin(c) && t !== DB.me && t !== c.owner && (gRole(c, t) === 'member' || c.owner === DB.me);
+const gName = u => userById(u)?.name || 'Someone';
+function gSys(c, text) { c.msgs.push({ id: uid(), from: 'sys', type: 'sys', text, at: now(), reacts: [] }); }
+function gBlock(c) {
+  const u = DB.me, t = now();
+  if (!c.members.includes(u)) return 'You are not in this group';
+  if (gIsAdmin(c)) return '';
+  if (c.adminOnly) return 'Only admins can send messages';
+  if (gMuted(c, u)) return 'You are muted for some time';
+  const w = c.slow || 0, l = (c.lastSent || {})[u] || 0;
+  if (w && t - l < w * 1000) return 'Slow mode: wait ' + Math.ceil((w * 1000 - (t - l)) / 1000) + 's';
+  if (PENDING && c.media && c.media[PENDING.type] === false) return PENDING.type + ' sharing is off';
+  return '';
+}
+function gAsk(title, val, cb, type = 'text') {
+  window.__gCb = cb;
+  openDialog(`<h3>${title}</h3><input class="input" id="gAskIn" type="${type}" value="${esc(String(val))}">
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="g-ok">OK</button><button class="btn ghost" data-act="close-sheet">Cancel</button></div>`);
+}
+let NG = { name: '', sel: [] };
+function viewNewGroup() {
+  const others = DB.users.filter(u => u.id !== DB.me);
+  return `<div class="screen"><div class="chat-head">
+    <button class="icon-btn" data-act="go" data-to="/chats">${I.back}</button>
+    <div class="mid"><b>New group</b><small>${NG.sel.length} selected</small></div></div>
+    <div class="scroll"><div class="pad" style="padding-bottom:0;padding-top:18px;flex-direction:row;display:flex;align-items:center;gap:14px"><div data-act="ng-dp" style="position:relative;cursor:pointer">${avatarHTML({ name: NG.name || 'G', avatar: NG.dp }, 68)}<span style="position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:#e6e6ee;color:#000;display:grid;place-items:center;font-size:13px">📷</span></div><small style="opacity:.7">Tap to set group photo</small></div>
+    <div class="pad" style="padding-top:18px"><div class="field"><label>Group name</label>
+    <input class="input" id="ngName" maxlength="40" placeholder="Group name" value="${esc(NG.name)}"></div></div>
+    ${others.map(u => `<div class="list-item" data-act="ng-toggle" data-uid="${u.id}">${avatarHTML(u, 38)}
+      <div class="txt"><b>${esc(u.name)}</b><small>${esc(u.phone)}</small></div><span class="val">${NG.sel.includes(u.id) ? '✓' : ''}</span></div>`).join('')}
+    <div class="pad"><button class="btn" data-act="ng-create">Create group</button></div></div></div>`;
+}
+function viewGroup(id) {
+  const c = chatById(id); if (!c || c.type !== 'group') return `<div class="big-empty">Not found</div>`;
+  const adm = gIsAdmin(c), banned = Object.keys(c.bans || {}).filter(u => gBanned(c, u));
+  const row = (act, ic, t, s) => `<div class="list-item" data-act="${act}" data-id="${id}"><span class="ic">${ic}</span><div class="txt"><b>${t}</b><small>${s}</small></div><span class="val">›</span></div>`;
+  const m = c.media || {};
+  const mem = c.members.map(u => { const r = gRole(c, u);
+    return `<div class="list-item" data-act="g-member" data-id="${id}" data-uid="${u}">${avatarHTML(userById(u), 38)}
+    <div class="txt"><b>${esc(gName(u))}${u === DB.me ? ' (You)' : ''}</b><small>${r === 'member' ? (gMuted(c, u) ? 'Muted' : 'Member') : r}</small></div></div>`; }).join('');
+  return `<div class="screen"><div class="chat-head"><button class="icon-btn" data-act="go" data-to="/chat/${id}">${I.back}</button>
+    <div class="mid"><b>${esc(c.name)}</b><small>${c.members.length}/${c.limit} members</small></div></div>
+    <div class="scroll"><div class="pad" style="text-align:center;padding-top:22px"><div data-act="g-dp" data-id="${id}" style="display:inline-block;position:relative;cursor:pointer">${avatarHTML({ name: c.name, avatar: c.dp }, 84)}${adm ? '<span style="position:absolute;right:0;bottom:0;width:28px;height:28px;border-radius:50%;background:#e6e6ee;color:#000;display:grid;place-items:center;font-size:15px">📷</span>' : ''}</div>
+    <div style="font-size:18px;font-weight:700;margin-top:12px">${esc(c.name)}</div></div>
+    ${adm ? `<div class="pad" style="padding-bottom:0"><b>Admin controls</b></div>
+      ${row('g-rename', I.edit, 'Group name', 'Change name')}
+      ${row('g-dp', I.image, 'Group photo', 'Change photo')}
+      ${row('g-add', I.plus, 'Add members', 'Add people')}
+      ${row('g-limit', I.users, 'Member limit', c.limit)}
+      ${row('g-chat', I.chatbub, 'Members can send messages', c.adminOnly ? 'OFF (admins only)' : 'ON')}
+      ${row('g-slow', I.speed, 'Slow mode', c.slow ? c.slow + ' sec' : 'Off')}
+      ${row('g-media', I.image, 'Media sharing', `Photo ${m.image === false ? 'OFF' : 'ON'} · Video ${m.video === false ? 'OFF' : 'ON'} · Docs ${m.doc === false ? 'OFF' : 'ON'}`)}
+      ${row('g-banlist', I.block, 'Banned users', banned.length)}
+      ${row('g-invite', I.plus, 'Invite link / QR', 'Share')}
+      ${row('g-appr', I.lock, 'Approve new members', c.approval ? 'ON' : 'OFF')}
+      ${row('g-reqs', I.users, 'Join requests', (c.requests || []).length)}` : ''}
+    <div class="pad" style="padding-bottom:0"><b>Members</b></div>${mem}
+    <div class="pad"><button class="btn danger" data-act="g-leave" data-id="${id}">Leave group</button></div></div></div>`;
+}
+
+const mentionHTML = t => esc(t).replace(/@([\p{L}\d_]+)/gu, '<b class="mention">@$1</b>');
+function pushMsg(c, extra) {
+  if (!c) return;
+  if (c.type === 'group') { const er = gBlock(c); if (er) return toast(er); (c.lastSent = c.lastSent || {})[DB.me] = now(); }
+  const m = Object.assign({ id: uid(), from: DB.me, at: now(), reacts: [], seen: false }, extra);
+  c.msgs.push(m); saveDB();
+  if (location.hash === '#/chat/' + c.id) appendMsgNode(c.id, m); else render();
+}
+function pickImageTo(cb) {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.style.display = 'none'; document.body.appendChild(i);
+  i.onchange = async () => { const f = i.files && i.files[0]; i.remove(); if (!f) return; const u = await compressImage(f, 320, .75); if (!u) return toast('Image read nahi hui'); cb(u); };
+  i.click();
+}
+function joinByCode(code) {
+  code = (code || '').trim().split('/').pop();
+  const c = DB.chats.find(x => x.type === 'group' && x.invite && x.invite === code);
+  if (!c) return toast('Invalid or expired invite');
+  if (c.members.includes(DB.me)) return go('/chat/' + c.id);
+  if (gBanned(c, DB.me)) return toast('You are banned from this group');
+  if (c.members.length >= c.limit) return toast('Group is full');
+  if (c.approval) { c.requests = c.requests || []; if (!c.requests.includes(DB.me)) c.requests.push(DB.me); saveDB(); return toast('Join request sent to admins'); }
+  c.members.push(DB.me); gSys(c, gName(DB.me) + ' joined via invite link'); saveDB(); go('/chat/' + c.id);
+}
+function floatEmoji(e) { const pl = $('#wplayer'); if (!pl) return; const el = document.createElement('div'); el.className = 'wpfloat'; el.textContent = e; el.style.left = (15 + Math.random() * 60) + '%'; pl.appendChild(el); setTimeout(() => el.remove(), 2200); }
+const qrList = () => DB.settings.quick || ['On my way', 'Call you later', 'Ok 👍', 'Thanks!'];
+function viewInfo(id) {
+  const c = chatById(id); if (!c) return `<div class="big-empty">Not found</div>`;
+  const p = chatPeer(c);
+  return `<div class="screen">
+    <div class="chat-head">
+      <button class="icon-btn" data-act="go" data-to="/chat/${id}">${I.back}</button>
+      <div class="mid"><b>Chat info</b></div>
+    </div>
+    <div class="scroll">
+      <div class="pad" style="text-align:center;padding-top:22px">
+        ${avatarHTML(p, 84)}
+        <div style="font-size:18px;font-weight:700;margin-top:12px">${esc(chatTitle(c))}</div>
+        <div style="font-size:12.5px;color:var(--silver-dim)">${esc(p?.phone || '')}</div>
+      </div>
+      <div class="list-item" data-act="toggle-mute" data-id="${id}">
+        <span class="ic">${I.mute}</span><div class="txt"><b>Mute notifications</b></div>
+        <div class="switch ${c.muted ? 'on' : ''}"></div></div>
+      <div class="list-item" data-act="toggle-lock" data-id="${id}">
+        <span class="ic">${I.lock}</span><div class="txt"><b>Chat lock</b><small>Hidden from the chat list</small></div>
+        <div class="switch ${c.locked ? 'on' : ''}"></div></div>
+      <div class="list-item" data-act="clear-chat" data-id="${id}">
+        <span class="ic">${I.broom}</span><div class="txt"><b>Clear chat</b></div></div>
+      <div class="list-item" data-act="block" data-uid="${p?.id || ''}">
+        <span class="ic">${I.block}</span><div class="txt" style="color:var(--danger)"><b>Block user</b></div></div>
+    </div>
+  </div>`;
+}
+
+/* ---------------------- message actions ---------------------- */
+function msgActions(chatId, msgId) {
+  const c = chatById(chatId); const m = c?.msgs.find(x => x.id === msgId); if (!m) return;
+  const mine = m.from === DB.me;
+  openSheet(`<h3>Message</h3>
+    <div class="opt" data-act="m-reply" data-c="${chatId}" data-m="${msgId}"><span class="ic">${I.reply}</span>Reply</div>
+    <div class="opt" data-act="m-react" data-c="${chatId}" data-m="${msgId}"><span class="ic">${I.emoji}</span>React</div>
+    <div class="opt" data-act="m-forward" data-c="${chatId}" data-m="${msgId}"><span class="ic">${I.forward}</span>Forward</div>
+    ${m.text ? `<div class="opt" data-act="m-translate" data-c="${chatId}" data-m="${msgId}"><span class="ic">${I.chatbub}</span>Translate</div>` : ''}
+    <div class="opt" data-act="m-info" data-c="${chatId}" data-m="${msgId}"><span class="ic">${I.eye}</span>Message info</div>
+    ${(c.type !== 'group' || gIsAdmin(c)) ? `<div class="opt" data-act="m-pin" data-c="${chatId}" data-m="${msgId}"><span class="ic">${I.chats}</span>${c.pinMsg === msgId ? 'Unpin' : 'Pin'}</div>` : ''}
+    ${mine ? `<div class="opt" data-act="m-edit" data-c="${chatId}" data-m="${msgId}"><span class="ic">${I.edit}</span>Edit</div>` : ''}
+    <div class="opt danger" data-act="m-delete" data-c="${chatId}" data-m="${msgId}"><span class="ic">${I.trash}</span>Delete</div>`);
+}
+
+function deleteDialog(chatId, msgId, el) {
+  const c = chatById(chatId); const m = c?.msgs.find(x => x.id === msgId); if (!m) return;
+  const mine = m.from === DB.me || (c.type === 'group' && gIsAdmin(c));
+  openDialog(`<h3>Delete message?</h3>
+    <p>${mine ? 'Delete for everyone, or just for you.' : 'This message will be deleted only for you.'}</p>
+    <div class="row">
+      ${mine ? `<button class="btn danger" data-act="del-all" data-c="${chatId}" data-m="${msgId}">Delete for everyone</button>` : ''}
+      <button class="btn ghost" data-act="del-me" data-c="${chatId}" data-m="${msgId}">Delete for me</button>
+      <button class="btn ghost" data-act="close-sheet">Cancel</button>
+    </div>`);
+  window.__delEl = el;
+}
+
+function doDelete(chatId, msgId, forAll) {
+  const el = window.__delEl || $(`[data-mid="${msgId}"]`);
+  const c = chatById(chatId); if (!c) return;
+  const finish = () => {
+    const m = c.msgs.find(x => x.id === msgId); if (!m) return;
+    if (forAll) { m.deleted = true; m.text = ''; m.reacts = []; m.media = null; m.type = 'text'; }
+    else c.msgs = c.msgs.filter(x => x.id !== msgId);
+    saveDB(); closeSheet(); render();
+  };
+  closeSheet();
+  if (el) dissolve(el, finish); else finish();
+}
+
+/* ---------------------- image compress ---------------------- */
+function pickWallpaper(target) {
+  const i = document.createElement('input');
+  i.type = 'file'; i.accept = 'image/*'; i.style.display = 'none'; document.body.appendChild(i);
+  i.onchange = async () => {
+    const f = i.files && i.files[0]; i.remove(); if (!f) return;
+    const url = await compressImage(f, 1000, .62);
+    if (!url) return toast('Image read nahi hui');
+    if (target === 'all') { DB.settings.wallpaper = url; toast('Wallpaper set for all chats'); }
+    else { const ch = chatById(target); if (ch) { ch.wallpaper = url; toast('Wallpaper set for this chat'); } }
+    saveDB(); render();
+  };
+  i.click();
+}
+function compressImage(file, max = 900, q = .72) {
+  return new Promise(res => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      const s = Math.min(1, max / Math.max(w, h));
+      w = Math.round(w * s); h = Math.round(h * s);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      try { res(cv.toDataURL('image/jpeg', q)); } catch (e) { res(null); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+    img.src = url;
+  });
+}
+
+/* ---------------------- global click ---------------------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  const act = t?.dataset.act;
+  if (!act) {
+    const msgEl = e.target.closest('.msg');
+    if (msgEl && msgEl.dataset.mid) {
+      const t0 = Date.now(), L0 = window.__lastTap;
+      if (L0 && L0.id === msgEl.dataset.mid && t0 - L0.t < 350) { window.__lastTap = null; msgActions(location.hash.split('/')[2], msgEl.dataset.mid); }
+      else window.__lastTap = { id: msgEl.dataset.mid, t: t0 };
+    }
+    return;
+  }
+  const d = t.dataset;
+
+  switch (act) {
+    case 'go': closeSheet(); go(d.to); break;
+    case 'close-sheet': closeSheet(); break;
+    case 'eye': {
+      const f = $('#' + d.t);
+      if (f) { f.type = f.type === 'password' ? 'text' : 'password'; t.innerHTML = f.type === 'password' ? I.eye : I.eyeoff; }
+      break;
+    }
+
+    /* auth */
+    case 'signup-next': {
+      const name = $('#fName').value.trim(), phone = $('#fPhone').value.trim();
+      const bio = $('#fBio').value.trim(), err = $('#err');
+      if (name.length < 2) return err.textContent = 'Enter your full name.';
+      if (!/^\d{10}$/.test(phone)) return err.textContent = 'Enter a 10-digit phone number.';
+      if (DB.users.some(u => u.phone === phone)) return err.textContent = 'This number is already registered.';
+      SIGNUP.name = name; SIGNUP.phone = phone; SIGNUP.bio = bio; SIGNUP.step = 2; render(); break;
+    }
+    case 'signup-back': e.preventDefault(); SIGNUP.step = 1; render(); break;
+    case 'signup-done': {
+      const p1 = $('#fPw').value, p2 = $('#fPw2').value, err = $('#err');
+      if (p1.length < 6) return err.textContent = 'Password kam se kam 6 characters.';
+      if (p1 !== p2) return err.textContent = 'Passwords do not match.';
+      const u = { id: uid(), name: SIGNUP.name, phone: SIGNUP.phone, bio: SIGNUP.bio,
+        avatar: SIGNUP.avatar, color: '#c8c8c8', pw: hash(p1) };
+      DB.users.push(u); DB.me = u.id;
+      SIGNUP = { name: '', phone: '', bio: '', avatar: null, step: 1 };
+      saveDB(); go('/chats'); toast('Account ban gaya'); break;
+    }
+    case 'login': {
+      const phone = $('#lPhone').value.trim(), pw = $('#lPw').value, err = $('#err');
+      const u = DB.users.find(x => x.phone === phone);
+      if (!u) return err.textContent = 'No account found with this number.';
+      if (u.pw !== hash(pw)) return err.textContent = 'Wrong password.';
+      DB.me = u.id; saveDB(); go('/chats'); toast('Welcome back, ' + u.name.split(' ')[0]); break;
+    }
+    case 'logout': DB.me = null; saveDB(); go('/welcome'); break;
+
+    /* chats */
+    case 'open-chat': { const c = chatById(d.id); if (c) { c.unread = 0; saveDB(); } go('/chat/' + d.id); break; }
+    case 'ng-toggle': NG.name = $('#ngName')?.value || NG.name; NG.sel = NG.sel.includes(d.uid) ? NG.sel.filter(x => x !== d.uid) : [...NG.sel, d.uid]; render(); break;
+    case 'ng-dp': NG.name = $('#ngName')?.value || NG.name; pickImageTo(u => { NG.dp = u; render(); }); break;
+    case 'g-dp': { const c = chatById(d.id); if (c && gIsAdmin(c)) pickImageTo(u => { c.dp = u; saveDB(); render(); }); break; }
+    case 'ng-create': {
+      NG.name = ($('#ngName')?.value || '').trim();
+      if (!NG.name) return toast('Enter group name');
+      if (!NG.sel.length) return toast('Select at least 1 member');
+      const g = { id: uid(), type: 'group', name: NG.name, dp: NG.dp || null, owner: DB.me, admins: [], members: [DB.me, ...NG.sel], limit: 50, adminOnly: false, slow: 0,
+        media: { image: true, video: true, doc: true }, bans: {}, mutes: {}, lastSent: {}, msgs: [], pinned: false, muted: false, locked: false, unread: 0, createdAt: now() };
+      gSys(g, 'Group created'); DB.chats.push(g); saveDB(); NG = { name: '', sel: [] }; go('/chat/' + g.id); break;
+    }
+    case 'g-ok': { const v = $('#gAskIn').value.trim(); closeSheet(); window.__gCb && window.__gCb(v); break; }
+    case 'g-rename': case 'g-limit': case 'g-add': case 'g-chat': case 'g-slow': case 'g-media': case 'g-banlist': {
+      const c = chatById(d.id); if (!c || !gIsAdmin(c)) return;
+      const done = () => { saveDB(); closeSheet(); render(); };
+      if (act === 'g-rename') gAsk('Group name', c.name, v => { if (v) { c.name = v.slice(0, 40); done(); } });
+      if (act === 'g-limit') gAsk('Member limit (2-256)', c.limit, v => { const n = +v; if (!(n >= Math.max(2, c.members.length) && n <= 256)) return toast('Limit must be ' + Math.max(2, c.members.length) + '-256'); c.limit = n; done(); }, 'number');
+      if (act === 'g-chat') { c.adminOnly = !c.adminOnly; gSys(c, c.adminOnly ? 'Only admins can send messages now' : 'All members can send messages now'); done(); }
+      if (act === 'g-slow') openSheet(`<h3>Slow mode</h3>${[0, 10, 30, 60].map(s => `<div class="opt" data-act="g-slow-set" data-id="${c.id}" data-v="${s}">${s ? s + ' seconds' : 'Off'}</div>`).join('')}`);
+      if (act === 'g-media') openSheet(`<h3>Media sharing</h3>${['image', 'video', 'doc'].map(k => `<div class="opt" data-act="g-media-t" data-id="${c.id}" data-k="${k}">${k} — ${c.media[k] === false ? 'OFF' : 'ON'}</div>`).join('')}`);
+      if (act === 'g-banlist') { const b = Object.keys(c.bans || {}).filter(u => gBanned(c, u));
+        openSheet(`<h3>Banned users</h3>${b.length ? b.map(u => `<div class="opt" data-act="g-unban" data-id="${c.id}" data-uid="${u}">${esc(gName(u))} — ${c.bans[u] === 0 ? 'lifetime' : 'till ' + new Date(c.bans[u]).toLocaleString()} (tap to unban)</div>`).join('') : '<div class="opt">No banned users</div>'}`); }
+      if (act === 'g-add') { const o = DB.users.filter(u => !c.members.includes(u.id) && !gBanned(c, u.id));
+        openSheet(`<h3>Add member</h3>${o.length ? o.map(u => `<div class="opt" data-act="g-add-u" data-id="${c.id}" data-uid="${u.id}">${esc(u.name)}</div>`).join('') : '<div class="opt">No one to add</div>'}`); }
+      break;
+    }
+    case 'g-slow-set': { const c = chatById(d.id); if (!c || !gIsAdmin(c)) return; c.slow = +d.v; gSys(c, c.slow ? 'Slow mode: ' + c.slow + 's' : 'Slow mode off'); saveDB(); closeSheet(); render(); break; }
+    case 'g-media-t': { const c = chatById(d.id); if (!c || !gIsAdmin(c)) return; c.media[d.k] = c.media[d.k] === false; saveDB(); closeSheet(); render(); break; }
+    case 'g-add-u': { const c = chatById(d.id); if (!c || !gIsAdmin(c)) return;
+      if (c.members.length >= c.limit) return toast('Member limit reached');
+      c.members.push(d.uid); gSys(c, gName(d.uid) + ' was added'); saveDB(); closeSheet(); render(); break; }
+    case 'g-unban': { const c = chatById(d.id); if (!c || !gIsAdmin(c)) return; delete c.bans[d.uid]; gSys(c, gName(d.uid) + ' was unbanned'); saveDB(); closeSheet(); render(); break; }
+    case 'g-member': {
+      const c = chatById(d.id); if (!c || !gCan(c, d.uid)) return;
+      const o = (ac, h, t) => `<div class="opt" data-act="${ac}" data-id="${c.id}" data-uid="${d.uid}" data-h="${h}">${t}</div>`;
+      openSheet(`<h3>${esc(gName(d.uid))}</h3>
+        ${c.owner === DB.me ? (gRole(c, d.uid) === 'admin' ? o('g-admin', 0, 'Remove as admin') : o('g-admin', 1, 'Make admin')) : ''}
+        ${gMuted(c, d.uid) ? o('g-mute', -1, 'Unmute') : o('g-mute', 1, 'Mute 1 hour') + o('g-mute', 24, 'Mute 1 day')}
+        ${o('g-remove', 0, 'Remove from group')}
+        ${o('g-ban', 24, 'Ban 1 day')}${o('g-ban', 168, 'Ban 7 days')}${o('g-ban', 720, 'Ban 30 days')}${o('g-ban', 0, 'Ban for lifetime')}`);
+      break;
+    }
+    case 'g-admin': case 'g-mute': case 'g-remove': case 'g-ban': {
+      const c = chatById(d.id); if (!c || !gCan(c, d.uid)) return; const h = +d.h, n = gName(d.uid);
+      if (act === 'g-admin') { c.admins = (c.admins || []).filter(x => x !== d.uid); if (h) c.admins.push(d.uid); gSys(c, n + (h ? ' is now an admin' : ' is no longer an admin')); }
+      if (act === 'g-mute') { c.mutes = c.mutes || {}; if (h < 0) delete c.mutes[d.uid]; else { c.mutes[d.uid] = now() + h * 3600000; gSys(c, n + ' was muted for ' + h + 'h'); } }
+      if (act === 'g-remove' || act === 'g-ban') {
+        c.members = c.members.filter(x => x !== d.uid); c.admins = (c.admins || []).filter(x => x !== d.uid);
+        if (act === 'g-ban') { c.bans = c.bans || {}; c.bans[d.uid] = h ? now() + h * 3600000 : 0; gSys(c, n + ' was banned (' + (h ? h / 24 + ' day(s)' : 'lifetime') + ')'); }
+        else gSys(c, n + ' was removed');
+      }
+      saveDB(); closeSheet(); render(); break;
+    }
+    case 'g-leave': {
+      const c = chatById(d.id); if (!c) return;
+      c.members = c.members.filter(x => x !== DB.me); c.admins = (c.admins || []).filter(x => x !== DB.me);
+      if (c.owner === DB.me) c.owner = c.admins[0] || c.members[0] || null;
+      if (!c.members.length) DB.chats = DB.chats.filter(x => x.id !== c.id); else gSys(c, gName(DB.me) + ' left');
+      saveDB(); go('/chats'); break;
+    }
+    case 'pick-once': closeSheet(); ONCE = true; $('#pickImage').click(); break;
+    case 'poll-new': { closeSheet(); window.__pollChat = location.hash.split('/')[2];
+      openDialog(`<h3>Create poll</h3><input class="input" id="pq" placeholder="Question" maxlength="120">
+        <div id="pos"><input class="input po" placeholder="Option 1" maxlength="60" style="margin-top:8px"><input class="input po" placeholder="Option 2" maxlength="60" style="margin-top:8px"></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="poll-addopt">+ Add option</button></div>
+        <div class="row" style="margin-top:10px"><button class="btn" data-act="poll-create">Create poll</button><button class="btn ghost" data-act="close-sheet">Cancel</button></div>`);
+      break; }
+    case 'poll-addopt': { const box = $('#pos'), n = box.querySelectorAll('.po').length; if (n >= 6) return toast('Max 6 options');
+      const i = document.createElement('input'); i.className = 'input po'; i.placeholder = 'Option ' + (n + 1); i.maxLength = 60; i.style.marginTop = '8px'; box.appendChild(i); i.focus(); break; }
+    case 'poll-create': { const q = $('#pq').value.trim(), o = [...document.querySelectorAll('#pos .po')].map(x => x.value.trim()).filter(Boolean);
+      if (!q) return toast('Write a question'); if (o.length < 2) return toast('Add at least 2 options');
+      closeSheet(); pushMsg(chatById(window.__pollChat), { type: 'poll', text: '', poll: { q, opts: o.map(t => ({ t, votes: [] })) } }); break; }
+    case 'poll-vote': { const c = chatById(d.c), m = c?.msgs.find(x => x.id === d.m); if (!m?.poll) break;
+      const had = m.poll.opts[+d.i].votes.includes(DB.me); m.poll.opts.forEach(o => o.votes = o.votes.filter(u => u !== DB.me));
+      if (!had) m.poll.opts[+d.i].votes.push(DB.me); saveDB(); render(); break; }
+    case 'mention-pick': { const inp = $('#msgInput'); closeSheet(); if (inp) { inp.value += d.n + ' '; inp.focus(); } break; }
+    case 'once-open': { const c = chatById(d.c), m = c?.msgs.find(x => x.id === d.m); if (!m || m.opened || !m.media?.dataUrl) break;
+      const u = m.media.dataUrl; m.opened = true; m.media.dataUrl = null; saveDB();
+      openDialog(`<img src="${u}" style="max-width:100%;max-height:70vh;border-radius:12px"><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="close-sheet">Close</button></div>`); render(); break; }
+    case 'm-info': { const c = chatById(d.c), m = c?.msgs.find(x => x.id === d.m); if (!m) break;
+      const rows = c.type === 'group' ? c.members.filter(u => u !== m.from).map(u => `<div class="opt">${esc(gName(u))} — ${(m.seenBy || []).includes(u) ? 'Seen' : 'Not seen yet'}</div>`).join('') : `<div class="opt">${m.seen ? 'Seen ✓✓' : 'Delivered ✓'}</div>`;
+      openSheet(`<h3>Message info</h3><div class="opt">Sent: ${new Date(m.at).toLocaleString()}</div>${rows}`); break; }
+    case 'wp-rx': $('#wprx')?.classList.toggle('on'); break;
+    case 'wp-rx-send': floatEmoji(d.e); break;
+    case 'join-code': closeSheet(); gAsk('Invite code or link', '', v => joinByCode(v)); break;
+    case 'g-invite': { const c = chatById(d.id); if (!c || !gIsAdmin(c)) break; c.invite = c.invite || Math.random().toString(36).slice(2, 10); saveDB();
+      const link = location.href.split('#')[0] + '#/join/' + c.invite;
+      openSheet(`<h3>Invite link</h3><img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(link)}" width="220" height="220" style="border-radius:12px;background:#fff;padding:8px;display:block;margin:8px auto" alt="QR"><div class="opt" style="word-break:break-all">${esc(link)}</div><div class="opt" data-act="copy-link" data-l="${esc(link)}">Copy link</div><div class="opt" data-act="g-invite-reset" data-id="${c.id}">Reset link</div>`); break; }
+    case 'copy-link': navigator.clipboard?.writeText(d.l).then(() => toast('Link copied')).catch(() => toast('Copy failed')); break;
+    case 'g-invite-reset': { const c = chatById(d.id); if (c && gIsAdmin(c)) { c.invite = Math.random().toString(36).slice(2, 10); saveDB(); closeSheet(); toast('Old link disabled'); } break; }
+    case 'g-appr': { const c = chatById(d.id); if (c && gIsAdmin(c)) { c.approval = !c.approval; saveDB(); render(); } break; }
+    case 'g-reqs': { const c = chatById(d.id); if (!c || !gIsAdmin(c)) break; const r = c.requests || [];
+      openSheet(`<h3>Join requests</h3>${r.length ? r.map(u => `<div class="opt">${esc(gName(u))} <button data-act="g-req" data-id="${c.id}" data-uid="${u}" data-ok="1">✓</button> <button data-act="g-req" data-id="${c.id}" data-uid="${u}" data-ok="0">✕</button></div>`).join('') : '<div class="opt">No requests</div>'}`); break; }
+    case 'g-req': { const c = chatById(d.id); if (!c || !gIsAdmin(c)) break; c.requests = (c.requests || []).filter(x => x !== d.uid);
+      if (d.ok === '1') { if (c.members.length >= c.limit) toast('Member limit reached'); else { c.members.push(d.uid); gSys(c, gName(d.uid) + ' joined'); } }
+      saveDB(); closeSheet(); render(); break; }
+    case 'm-translate': { const c = chatById(d.c), m = c?.msgs.find(x => x.id === d.m); if (!m?.text) break;
+      openSheet(`<h3>Translate to</h3>${[['hi', 'Hindi'], ['en', 'English'], ['gu', 'Gujarati'], ['mr', 'Marathi']].map(([k, n]) => `<div class="opt" data-act="tr-go" data-c="${d.c}" data-m="${d.m}" data-l="${k}">${n}</div>`).join('')}${m.tr ? `<div class="opt" data-act="tr-clear" data-c="${d.c}" data-m="${d.m}">Remove translation</div>` : ''}`); break; }
+    case 'tr-go': { const c = chatById(d.c), m = c?.msgs.find(x => x.id === d.m); if (!m) break; closeSheet(); toast('Translating...');
+      fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(m.text.slice(0, 450)) + '&langpair=Autodetect|' + d.l).then(r => r.json()).then(j => { const t = j?.responseData?.translatedText; if (!t) throw 0; m.tr = { l: d.l, text: t }; saveDB(); render(); }).catch(() => toast('Translate failed (check internet)')); break; }
+    case 'tr-clear': { const c = chatById(d.c), m = c?.msgs.find(x => x.id === d.m); if (m) { delete m.tr; saveDB(); } closeSheet(); render(); break; }
+    case 'stk-send': {
+      const c = chatById(location.hash.split('/')[2]); if (!c) break;
+      if (c.type === 'group') { const er = gBlock(c); if (er) return toast(er); (c.lastSent = c.lastSent || {})[DB.me] = now(); }
+      const sm = { id: uid(), from: DB.me, type: 'sticker', text: d.e, at: now(), reacts: [], seen: false };
+      c.msgs.push(sm); saveDB(); appendMsgNode(c.id, sm); break;
+    }
+    case 'qr-send': { const id = location.hash.split('/')[2], inp = $('#msgInput'); if (inp) { inp.value = qrList()[+d.i] || ''; sendMsg(id); } break; }
+    case 'qr-add': gAsk('New quick reply', '', v => { if (v) { DB.settings.quick = [...qrList(), v.slice(0, 80)]; saveDB(); render(); } }); break;
+    case 'qr-del': openSheet(`<h3>Delete quick reply</h3>${qrList().map((t, i) => `<div class="opt" data-act="qr-rm" data-i="${i}">${esc(t)}</div>`).join('')}`); break;
+    case 'qr-rm': { const l = qrList().slice(); l.splice(+d.i, 1); DB.settings.quick = l; saveDB(); closeSheet(); render(); break; }
+    case 'm-pin': { const c = chatById(d.c); if (!c) break; c.pinMsg = c.pinMsg === d.m ? null : d.m; saveDB(); closeSheet(); render(); break; }
+    case 'pin-go': document.querySelector(`[data-mid="${d.m}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); break;
+    case 'chat-color': openSheet(`<h3>Chat color</h3><div class="opt" data-act="chat-color-set" data-id="${d.id}" data-col="">Default</div>${['#7fb2ff', '#8de6c0', '#ffb46b', '#ff8fa3', '#c9a0ff', '#f5e06b'].map(k => `<div class="opt" data-act="chat-color-set" data-id="${d.id}" data-col="${k}"><span class="ic" style="background:${k};border-radius:50%;width:18px;height:18px;display:inline-block"></span>${k}</div>`).join('')}`); break;
+    case 'chat-color-set': { const c = chatById(d.id); if (c) { c.accent = d.col || null; saveDB(); } closeSheet(); render(); break; }
+    case 'start-chat': {
+      let c = DB.chats.find(x => x.type === 'dm' && x.peerId === d.uid);
+      if (!c) { c = { id: uid(), type: 'dm', peerId: d.uid, msgs: [], pinned: false, muted: false, locked: false, unread: 0 }; DB.chats.push(c); saveDB(); }
+      SEARCH = ''; go('/chat/' + c.id); break;
+    }
+    case 'send': sendMsg(d.id); break;
+
+    /* composer tools */
+    case 'emoji': {
+      EMOJI_OPEN = !EMOJI_OPEN;
+      $('#emojiPanel')?.classList.toggle('open', EMOJI_OPEN); break;
+    }
+    case 'emoji-pick': {
+      const inp = $('#msgInput'); if (inp) { inp.value += d.e; inp.focus(); } break;
+    }
+    case 'attach': {
+      openSheet(`<h3>Attach</h3>
+        <div class="opt" data-act="pick-photo"><span class="ic">${I.image}</span>Photo</div>
+        <div class="opt" data-act="pick-camera"><span class="ic">${I.camera}</span>Camera</div>
+        <div class="opt" data-act="pick-video"><span class="ic">${I.video}</span>Video</div>
+        <div class="opt" data-act="pick-doc"><span class="ic">${I.file}</span>Document</div>
+        <div class="opt" data-act="pick-once"><span class="ic">${I.eye}</span>View once photo</div>
+        <div class="opt" data-act="poll-new"><span class="ic">${I.chatbub}</span>Poll</div>`);
+      break;
+    }
+    case 'pick-photo': ONCE = false; closeSheet(); $('#pickImage').click(); break;
+    case 'pick-video': closeSheet(); $('#pickVideo').click(); break;
+    case 'pick-doc': closeSheet(); $('#pickDoc').click(); break;
+    case 'pick-camera': {
+      closeSheet();
+      const i = document.createElement('input');
+      i.type = 'file'; i.accept = 'image/*'; i.capture = 'environment';
+      i.onchange = () => i.files[0] && handleFile(i.files[0], 'image');
+      i.click(); break;
+    }
+    case 'clear-reply': REPLY = null; render(); break;
+    case 'clear-pending': PENDING = null; render(); break;
+    case 'scroll-bottom': { const th = $('#thread'); if (th) th.scrollTop = th.scrollHeight; break; }
+
+    /* message actions */
+    case 'm-reply': {
+      const c = chatById(d.c), m = c?.msgs.find(x => x.id === d.m);
+      if (m) {
+        const who = m.from === DB.me ? 'You' : (userById(m.from)?.name || 'Unknown');
+        REPLY = { name: who, text: m.text || (m.type === 'image' ? 'Photo' : m.type === 'video' ? 'Video' : 'Document') };
+      }
+      closeSheet(); render();
+      setTimeout(() => $('#msgInput')?.focus(), 50); break;
+    }
+    case 'm-forward': {
+      const c = chatById(d.c), m = c?.msgs.find(x => x.id === d.m);
+      closeSheet();
+      if (!m) break;
+      openSheet(`<h3>Forward to</h3>` + DB.chats.map(ch => {
+        const p = chatPeer(ch);
+        return `<div class="opt" data-act="m-forward-do" data-c="${ch.id}" data-src="${d.c}" data-m="${d.m}">
+          ${avatarHTML(p, 30)}${esc(chatTitle(ch))}</div>`;
+      }).join(''));
+      break;
+    }
+    case 'm-forward-do': {
+      const src = chatById(d.src), dst = chatById(d.c);
+      const m = src?.msgs.find(x => x.id === d.m);
+      if (m && dst) {
+        dst.msgs.push({ ...JSON.parse(JSON.stringify(m)), id: uid(), from: DB.me, at: now(),
+          reacts: [], seen: false, forwarded: true, replyTo: null });
+        saveDB();
+      }
+      closeSheet(); toast('Forwarded'); break;
+    }
+    case 'm-react': {
+      closeSheet();
+      openSheet(`<h3>React</h3><div class="opt" style="font-size:24px;gap:14px;flex-wrap:wrap">
+        ${['👍', '❤️', '😂', '😮', '😢', '🔥'].map(r =>
+          `<span data-act="m-react-pick" data-c="${d.c}" data-m="${d.m}" data-r="${r}" style="cursor:pointer">${r}</span>`).join('')}
+      </div>`); break;
+    }
+    case 'm-react-pick': {
+      const c = chatById(d.c), m = c?.msgs.find(x => x.id === d.m);
+      if (m) { m.reacts = m.reacts || []; m.reacts.push(d.r); saveDB(); }
+      closeSheet(); render(); break;
+    }
+    case 'm-edit': {
+      const c = chatById(d.c), m = c?.msgs.find(x => x.id === d.m);
+      closeSheet();
+      openDialog(`<h3>Edit message</h3>
+        <input class="input" id="editBox" value="${esc(m?.text || '')}" style="margin-bottom:14px">
+        <div class="row"><button class="btn" data-act="m-edit-save" data-c="${d.c}" data-m="${d.m}">Save</button>
+        <button class="btn ghost" data-act="close-sheet">Cancel</button></div>`);
+      setTimeout(() => $('#editBox')?.focus(), 60); break;
+    }
+    case 'm-edit-save': {
+      const c = chatById(d.c), m = c?.msgs.find(x => x.id === d.m);
+      const v = $('#editBox').value.trim();
+      if (m && v) { m.text = v; m.edited = true; saveDB(); }
+      closeSheet(); render(); break;
+    }
+    case 'm-delete': deleteDialog(d.c, d.m, $(`[data-mid="${d.m}"]`)); break;
+    case 'del-all': doDelete(d.c, d.m, true); break;
+    case 'del-me': doDelete(d.c, d.m, false); break;
+
+    /* chat menu */
+    case 'chat-menu': {
+      const c = chatById(d.id);
+      openSheet(`<h3>${esc(chatTitle(c))}</h3>
+        <div class="opt" data-act="go" data-to="${c.type === 'group' ? '/group/' : '/info/'}${d.id}"><span class="ic">${I.user}</span>${c.type === 'group' ? 'Group info' : 'View contact'}</div>
+        <div class="opt" data-act="open-chat-search"><span class="ic">${I.search}</span>Search</div>
+        <div class="opt" data-act="media-docs" data-id="${d.id}"><span class="ic">${I.image}</span>Media, links and docs</div>
+        <div class="opt" data-act="toggle-mute" data-id="${d.id}"><span class="ic">${I.mute}</span>Mute notifications</div>
+        <div class="opt" data-act="go" data-to="/settings"><span class="ic">${I.palette}</span>Chat theme</div>
+        <div class="opt" data-act="wall-this" data-id="${d.id}"><span class="ic">${I.image}</span>Wallpaper (this chat only)</div>
+        <div class="opt" data-act="chat-color" data-id="${d.id}"><span class="ic">${I.palette}</span>Chat color</div>
+        <div class="opt" data-act="clear-chat" data-id="${d.id}"><span class="ic">${I.broom}</span>Clear chat</div>`);
+      break;
+    }
+    case 'open-chat-search': closeSheet(); SEARCH_OPEN = true; CHAT_SEARCH = ''; render();
+      setTimeout(() => $('#chatSearchBox')?.focus(), 40); break;
+    case 'close-chat-search': SEARCH_OPEN = false; CHAT_SEARCH = ''; render(); break;
+    case 'media-docs': {
+      const c = chatById(d.id);
+      const items = c.msgs.filter(m => m.type && m.type !== 'text');
+      closeSheet();
+      openSheet(`<h3>Media, links and docs (${items.length})</h3>` +
+        (items.length ? items.slice(-12).reverse().map(m =>
+          `<div class="opt"><span class="ic">${m.type === 'image' ? I.image : m.type === 'video' ? I.video : I.file}</span>
+            ${esc(m.media?.name || m.type)} <small style="color:var(--silver-dim);margin-left:auto">${bytes(m.media?.size)}</small></div>`).join('')
+          : `<div class="opt" style="color:var(--silver-dim)">No media yet</div>`));
+      break;
+    }
+    case 'toggle-mute': { const c = chatById(d.id); if (c) { c.muted = !c.muted; saveDB(); } closeSheet(); render(); break; }
+    case 'toggle-lock': {
+      const c = chatById(d.id); if (!c) break;
+      closeSheet();
+      if (c.locked) {
+        askPin('Unlock chat', () => { c.locked = false; saveDB(); render(); toast('Chat unlocked'); });
+      } else if (!DB.settings.lockPin) {
+        setPin(() => { c.locked = true; saveDB(); render(); toast('Chat locked'); });
+      } else {
+        c.locked = true; saveDB(); render(); toast('Chat locked');
+      }
+      break;
+    }
+    case 'pin-save': {
+      const a = ($('#pin1')?.value || '').trim(), b = ($('#pin2')?.value || '').trim();
+      if (!/^\d{4}$/.test(a)) return toast('Enter a 4-digit PIN');
+      if (a !== b) return toast('PINs do not match');
+      DB.settings.lockPin = hash(a); saveDB();
+      const done = SHEET && SHEET._done; closeSheet(); done && done(); break;
+    }
+    case 'pin-check': {
+      const v = ($('#pinIn')?.value || '').trim();
+      if (!DB.settings.lockPin || hash(v) !== DB.settings.lockPin) return toast('Wrong PIN');
+      const done = SHEET && SHEET._done; closeSheet(); done && done(); break;
+    }
+    case 'locked-list': {
+      const lc = DB.chats.filter(x => x.locked);
+      if (!lc.length) return toast('No locked chats');
+      openSheet(`<h3>Locked chats</h3>` + lc.map(x => {
+        const pp = chatPeer(x);
+        return `<div class="opt" data-act="open-locked" data-id="${x.id}">
+          ${avatarHTML(pp, 32)}${esc(chatTitle(x))}</div>`;
+      }).join(''));
+      break;
+    }
+    case 'open-locked': {
+      const id = d.id;
+      closeSheet();
+      askPin('Unlock chat', () => go('/chat/' + id));
+      break;
+    }
+    case 'clear-chat': { const c = chatById(d.id); if (c) { c.msgs = []; saveDB(); } closeSheet(); render(); break; }
+    case 'block': closeSheet(); toast('User blocked'); break;
+
+    /* calls */
+    case 'call': toast((d.type === 'video' ? 'Video' : 'Voice') + ' call — backend chahiye'); break;
+    case 'new-call': {
+      openSheet(`<h3>New call</h3>` + DB.users.filter(u => u.id !== DB.me).map(u =>
+        `<div class="opt" data-act="call" data-uid="${u.id}" data-type="voice">${avatarHTML(u, 30)}${esc(u.name)}</div>`).join(''));
+      break;
+    }
+
+    /* watch */
+    case 'pick-movie': $('#movieFile').click(); break;
+    case 'watch-play': {
+      openSheet(`<h3>How do you want to watch?</h3>
+        <div class="opt" data-act="watch-solo"><span class="ic">${I.user}</span>
+          <div><b>Solo</b><br><small style="color:var(--silver-dim);font-size:11.5px">Watch alone, no request</small></div></div>
+        <div class="opt" data-act="watch-duo"><span class="ic">${I.users}</span>
+          <div><b>Duo</b><br><small style="color:var(--silver-dim);font-size:11.5px">Send a request to a friend</small></div></div>`);
+      break;
+    }
+    case 'watch-solo':
+      closeSheet(); WATCH.mode = 'solo'; WATCH.friendId = null; WATCH.connected = true;
+      go('/watchplay'); break;
+    case 'watch-duo': {
+      closeSheet();
+      const fr = DB.users.filter(x => x.id !== DB.me);
+      if (!fr.length) return toast('No friends found');
+      openSheet(`<h3>Send the request to?</h3>` + fr.map(x =>
+        `<div class="opt" data-act="watch-request" data-uid="${x.id}">
+          ${avatarHTML(x, 32)}${esc(x.name)}</div>`).join(''));
+      break;
+    }
+    case 'watch-request':
+      closeSheet(); WATCH.mode = 'duo'; WATCH.friendId = d.uid; WATCH.connected = false;
+      go('/watchplay'); break;
+    case 'wp-cancel':
+      clearTimeout(WATCH.timer); WATCH.connected = false; WATCH.mode = null; WATCH.friendId = null;
+      go('/watch'); break;
+    case 'wp-rotate': {
+      const pl = $('#wplayer'); if (pl) pl.classList.toggle('land'); break;
+    }
+    case 'wp-fit': {
+      WATCH.fit = WATCH.fit === 'contain' ? 'cover' : WATCH.fit === 'cover' ? 'fill' : 'contain';
+      const v = $('#wv'); if (v) v.style.objectFit = WATCH.fit;
+      const b = $('#fitBtn'); if (b) b.textContent = WATCH.fit === 'contain' ? 'Fit' : WATCH.fit === 'cover' ? 'Fill' : 'Stretch';
+      break;
+    }
+    case 'wp-speed': {
+      const steps = [0.5, 1, 1.25, 1.5, 2];
+      const i = steps.indexOf(WATCH.speed);
+      WATCH.speed = steps[(i + 1) % steps.length];
+      const v = $('#wv'); if (v) v.playbackRate = WATCH.speed;
+      const b = $('#spdBtn'); if (b) b.textContent = WATCH.speed + 'x';
+      break;
+    }
+    case 'wp-play': { const v = $('#wv'); if (v) { if (v.paused) v.play().catch(() => { }); else v.pause(); } break; }
+    case 'wp-full': {
+      const pl = $('#wplayer'); if (!pl) break;
+      if (document.fullscreenElement) { document.exitFullscreen(); try { screen.orientation.unlock(); } catch (e) { } }
+      else if (pl.requestFullscreen) pl.requestFullscreen().then(() => { try { screen.orientation.lock('landscape'); } catch (e) { } }).catch(() => pl.classList.toggle('land'));
+      else pl.classList.toggle('land');
+      break;
+    }
+    case 'wp-chat': {
+      if (WATCH.mode !== 'duo') break;
+      WATCH.chatOpen = !WATCH.chatOpen;
+      const pl = $('#wplayer'); if (pl) pl.classList.toggle('chatopen', WATCH.chatOpen);
+      if (WATCH.chatOpen) { paintWatchChat(); setTimeout(() => $('#wchatInput')?.focus(), 80); }
+      break;
+    }
+
+    /* new chat */
+    case 'nc-search': {
+      const v = ($('#ncPhone')?.value || '').trim();
+      NC.q = v; NC.res = null; NC.err = '';
+      if (!/^\d{10}$/.test(v)) { NC.err = 'Enter a 10-digit phone number.'; render(); break; }
+      const u = DB.users.find(x => x.phone === v);
+      if (!u) { NC.err = 'User not found'; render(); break; }
+      if (u.id === DB.me) { NC.err = 'This is your own number.'; render(); break; }
+      NC.res = u; render(); break;
+    }
+
+    /* profile */
+    case 'my-qr': {
+      const u = me();
+      const src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(u.phone)}`;
+      openDialog(`<h3>My We QR</h3>
+        <p>Phone number: ${esc(u.phone)}</p>
+        <div style="background:#fff;border-radius:14px;padding:10px;margin-bottom:14px">
+          <img src="${src}" alt="QR" style="width:200px;height:200px;display:block;margin:0 auto">
+        </div>
+        <button class="btn ghost" data-act="close-sheet">Close</button>`);
+      break;
+    }
+    case 'edit-profile': {
+      const u = me();
+      EP = { avatar: u.avatar };
+      openDialog(`<h3>Edit profile</h3>
+        <div style="text-align:center;margin-bottom:14px">
+          <div class="avatar" id="epDp" style="width:78px;height:78px;margin:0 auto;cursor:pointer">
+            ${u.avatar ? `<img src="${u.avatar}" alt="">` : `<span style="font-size:24px">${esc((u.name || '?').trim().slice(0, 2).toUpperCase())}</span>`}
+          </div>
+          <div style="font-size:11.5px;color:var(--silver-dim);margin-top:7px">Tap to change photo</div>
+        </div>
+        <input type="file" id="epDpInput" accept="image/*" hidden>
+        <input class="input" id="epName" value="${esc(u.name)}" placeholder="Name" style="margin-bottom:10px">
+        <input class="input" id="epPhone" inputmode="numeric" maxlength="10" value="${esc(u.phone)}" placeholder="Phone number" style="margin-bottom:10px">
+        <textarea class="input" id="epBio" placeholder="Bio">${esc(u.bio || '')}</textarea>
+        <div class="row" style="margin-top:14px"><button class="btn" data-act="ep-save">Save</button>
+        <button class="btn ghost" data-act="close-sheet">Cancel</button></div>`);
+      break;
+    }
+    case 'ep-save': {
+      const u = me();
+      const n = ($('#epName')?.value || '').trim();
+      const ph = ($('#epPhone')?.value || '').trim();
+      const b = ($('#epBio')?.value || '').trim();
+      if (n.length < 2) return toast('Enter your full name');
+      if (!/^\d{10}$/.test(ph)) return toast('Enter a 10-digit phone number');
+      if (DB.users.some(x => x.phone === ph && x.id !== u.id)) return toast('This number is already registered');
+      u.name = n; u.phone = ph; u.bio = b;
+      if (EP && EP.avatar !== undefined) u.avatar = EP.avatar;
+      saveDB(); closeSheet(); render(); toast('Profile updated'); break;
+    }
+    case 'style': DB.settings.chatStyle = d.v; saveDB(); render(); break;
+    case 'accent': DB.settings.accent = d.v; saveDB(); render(); break;
+    case 'wallpaper-all': pickWallpaper('all'); break;
+    case 'wallpaper-one': {
+      const chs = DB.chats.filter(c => c.type === 'dm');
+      if (!chs.length) return toast('No chats yet');
+      openSheet(`<h3>Set wallpaper for</h3>` + chs.map(c => {
+        const pp = chatPeer(c);
+        return `<div class="opt" data-act="wall-chat-pick" data-id="${c.id}">
+          ${avatarHTML(pp, 32)}${esc(chatTitle(c))}${c.wallpaper ? '<span style="margin-left:auto;font-size:10.5px;color:var(--silver-dim)">set</span>' : ''}</div>`;
+      }).join(''));
+      break;
+    }
+    case 'wall-chat-pick': case 'wall-this': closeSheet(); pickWallpaper(d.id); break;
+    case 'wallpaper-clear': {
+      openDialog(`<h3>Remove wallpapers?</h3><p>All chats go back to the default black background.</p>
+        <div class="row"><button class="btn danger" data-act="wallpaper-clear-yes">Remove</button>
+        <button class="btn ghost" data-act="close-sheet">Cancel</button></div>`);
+      break;
+    }
+    case 'wallpaper-clear-yes':
+      DB.settings.wallpaper = null;
+      DB.chats.forEach(c => { c.wallpaper = null; });
+      saveDB(); closeSheet(); render(); toast('Wallpapers removed'); break;
+    case 'toggle-preview': DB.settings.notifPreview = !DB.settings.notifPreview; saveDB(); render(); break;
+    case 'toggle-notifications': DB.settings.notifications = !DB.settings.notifications; saveDB(); render(); break;
+    case 'toggle-typing': DB.settings.typingIndicator = !DB.settings.typingIndicator; saveDB(); render(); break;
+    case 'toggle-receipts': DB.settings.readReceipts = !DB.settings.readReceipts; saveDB(); render(); break;
+    case 'toggle-online': DB.settings.showOnline = !DB.settings.showOnline; saveDB(); render(); break;
+    case 'toggle-autodownload': DB.settings.autoDownload = !DB.settings.autoDownload; saveDB(); render(); break;
+    case 'media-quality': DB.settings.mediaQuality = d.v; saveDB(); render(); break;
+    case 'clear-media': {
+      let n = 0;
+      DB.chats.forEach(c => (c.msgs || []).forEach(m => {
+        if (m.media && (m.media.dataUrl || m.media.thumb)) { m.media.dataUrl = null; m.media.thumb = null; n++; }
+      }));
+      saveDB(); render(); toast(n ? 'Media cache cleared (' + n + ' items)' : 'Nothing to clear'); break;
+    }
+    case 'about':
+      openDialog(`<h3>We Chat</h3>
+        <p>Version ${esc(VERSION)}<br>Built by WE CODE<br>Developer: Patel Bhavy</p>
+        <button class="btn ghost" data-act="close-sheet">Close</button>`); break;
+    case 'fab':
+      openSheet(`<h3>New</h3>
+        <div class="opt" data-act="go" data-to="/newchat"><span class="ic">${I.plus}</span>New chat</div>
+        <div class="opt" data-act="go" data-to="/newgroup"><span class="ic">${I.users}</span>New group</div>
+        <div class="opt" data-act="join-code"><span class="ic">${I.plus}</span>Join group (invite code)</div>
+        <div class="opt" data-act="go" data-to="/scanqr"><span class="ic">${I.qr}</span>Scan QR code</div>`);
+      break;
+    case 'qr-stop': stopQr(); go('/chats'); break;
+    case 'wchat-send': {
+      const el = $('#wchatInput'); if (!el) break;
+      const t = el.value.trim(); if (!t) break;
+      el.value = '';
+      WATCH.msgs.push({ me: true, text: t });
+      paintWatchChat();
+      setTimeout(() => {
+        WATCH.msgs.push({ me: false, text: ['Nice scene!', 'Ha ha, true', 'Wait, rewind that', 'Good one'][Math.floor(Math.random() * 4)] });
+        paintWatchChat();
+      }, 1200);
+      break;
+    }
+    case 'reset':
+      openDialog(`<h3>Reset app?</h3><p>All chats, media and settings will be deleted.</p>
+        <div class="row"><button class="btn danger" data-act="reset-yes">Reset</button>
+        <button class="btn ghost" data-act="close-sheet">Cancel</button></div>`); break;
+    case 'reset-yes': localStorage.removeItem(LS_KEY); location.reload(); break;
+  }
+});
+
+/* ---------------------- file handling ---------------------- */
+async function handleFile(file, type) {
+  const ext = (file.name.split('.').pop() || 'file').toLowerCase();
+  const isImg = /^(jpg|jpeg|png|webp|gif|bmp|heic|heif)$/.test(ext) || (file.type || '').startsWith('image/');
+  const isVid = /^(mp4|webm|mov|mkv|m4v|3gp|avi)$/.test(ext) || (file.type || '').startsWith('video/');
+  if (type === 'doc' && isImg) type = 'image';
+  else if (type === 'doc' && isVid) type = 'video';
+
+  if (type === 'image') {
+    const dataUrl = await compressImage(file, 720, .6);
+    PENDING = { type: 'image', name: file.name, size: file.size, dataUrl, ext };
+  } else if (type === 'video') {
+    if (file.size > 2.5 * 1024 * 1024) { toast('Keep the video under 2.5MB'); return; }
+    const dataUrl = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); });
+    PENDING = { type: 'video', name: file.name, size: file.size, dataUrl, ext };
+  } else {
+    PENDING = { type: 'doc', name: file.name, size: file.size, dataUrl: null, ext };
+  }
+  render();
+}
+
+document.addEventListener('change', async e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const id = e.target.id;
+  if (id === 'dpInput') {
+    const url = await compressImage(f, 400, .8);
+    SIGNUP.avatar = url; render();
+  }
+  if (id === 'wallInput') {
+    const url = await compressImage(f, 1000, .62);
+    if (WALLPICK && WALLPICK !== 'all') {
+      const ch = chatById(WALLPICK);
+      if (ch) ch.wallpaper = url;
+      toast('Wallpaper set for this chat');
+    } else {
+      DB.settings.wallpaper = url;
+      toast('Wallpaper set for all chats');
+    }
+    WALLPICK = null;
+    saveDB(); render();
+  }
+  if (id === 'epDpInput') {
+    const url = await compressImage(f, 320, .8);
+    if (EP) EP.avatar = url;
+    const box = $('#epDp');
+    if (box) box.innerHTML = `<img src="${url}" alt="">`;
+  }
+  if (id === 'movieFile') {
+    if (WATCH.url) { try { URL.revokeObjectURL(WATCH.url); } catch (e) { } }
+    WATCH.file = f; WATCH.name = f.name; WATCH.size = f.size;
+    WATCH.url = URL.createObjectURL(f);
+    WATCH.mode = null; WATCH.friendId = null; WATCH.connected = false;
+    render();
+  }
+  if (id === 'pickImage') await handleFile(f, 'image');
+  if (id === 'pickVideo') await handleFile(f, 'video');
+  if (id === 'pickDoc') await handleFile(f, 'doc');
+  e.target.value = '';
+});
+
+/* ---------------------- inputs ---------------------- */
+document.addEventListener('input', e => {
+  if (e.target.id === 'ncPhone') { NC.q = e.target.value; }
+  if (e.target.id === 'fsRange') {
+    DB.settings.classicFontSize = parseFloat(e.target.value) || 14.5;
+    saveDB();
+    const small = e.target.closest('.list-item')?.querySelector('small');
+    if (small) small.textContent = DB.settings.classicFontSize + 'px · Classic style only';
+  }
+  if (e.target.id === 'wpVol') {
+    WATCH.vol = parseFloat(e.target.value);
+    const v = $('#wv'); if (v) v.volume = WATCH.vol;
+  }
+  if (e.target.id === 'wpBright') {
+    WATCH.bright = parseFloat(e.target.value);
+    const d = $('#wpDim'); if (d) d.style.opacity = WATCH.bright;
+  }
+  if (e.target.id === 'searchBox') {
+    SEARCH = e.target.value; const pos = e.target.selectionStart;
+    render();
+    const box = $('#searchBox');
+    if (box) { box.focus(); box.setSelectionRange(pos, pos); }
+  }
+  if (e.target.id === 'chatSearchBox') {
+    CHAT_SEARCH = e.target.value; const pos = e.target.selectionStart;
+    render();
+    const box = $('#chatSearchBox');
+    if (box) { box.focus(); box.setSelectionRange(pos, pos); }
+  }
+});
+
+document.addEventListener('click', e => {
+  if (e.target.closest('#dpBox')) $('#dpInput')?.click();
+  if (e.target.closest('#epDp')) $('#epDpInput')?.click();
+});
+
+/* text selection / long-press system popup band (inputs chhod ke) */
+document.addEventListener('selectstart', e => {
+  if (!e.target.closest('input,textarea,[contenteditable="true"]')) e.preventDefault();
+});
+document.addEventListener('contextmenu', e => {
+  if (!e.target.closest('input,textarea')) e.preventDefault();
+});
+
+/* ---------------------- PWA ---------------------- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
+}
+
+/* ===================================================================
+   API — replace this section with your Cloudflare Worker calls.
+   Everything above works on localStorage today.
+   =================================================================== */
+
+  </script>
+</body>
+</html>

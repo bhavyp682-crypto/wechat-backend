@@ -1,0 +1,18 @@
+{
+  "name": "chat-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Realtime chat backend on Cloudflare Workers (D1 + R2 + Durable Objects)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "dry-run": "wrangler deploy --dry-run --outdir=.build",
+    "db:init": "wrangler d1 execute chat-db --remote --file=./schema.sql",
+    "db:init:local": "wrangler d1 execute chat-db --local --file=./schema.sql",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,32 @@
+name = "chat-backend"
+main = "src/index.js"
+compatibility_date = "2025-01-15"
+compatibility_flags = ["nodejs_compat"]
+
+# Worker ke saath kaunsi website ise call kar sakti hai.
+# "*" = sab allowed (testing ke liye). Production me apna domain daal do.
+[vars]
+ALLOWED_ORIGINS = "*"
+
+# Secrets (vars me nahi daalna):
+#   npx wrangler secret put JWT_SECRET
+
+[[d1_databases]]
+binding = "DB"
+database_name = "chat-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "chat-media"
+
+[[durable_objects.bindings]]
+name = "CHAT_ROOM"
+class_name = "ChatRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ChatRoom"]
+
+[observability]
+enabled = true
