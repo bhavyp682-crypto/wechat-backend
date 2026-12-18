@@ -7,6 +7,7 @@ compatibility_flags = ["nodejs_compat"]
 # "*" = sab allowed (testing ke liye). Production me apna domain daal do.
 [vars]
 ALLOWED_ORIGINS = "*"
+JWT_SECRET = "tELK9GDEGpmF9IfeneDmRjymFQlG2vqTUjpx0wEt9b6nMGrZ"
 
 # Secrets (vars me nahi daalna):
 #   npx wrangler secret put JWT_SECRET
@@ -14,11 +15,11 @@ ALLOWED_ORIGINS = "*"
 [[d1_databases]]
 binding = "DB"
 database_name = "chat-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "d3f1631d-7f92-437b-aab2-25e552cf61be"
 
 [[kv_namespaces]]
 binding = "MEDIA"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "b245bb6c188e4c5bafbe6159581206d8"
 
 [[durable_objects.bindings]]
 name = "CHAT_ROOM"
