@@ -500,9 +500,8 @@ async function uploadFile(ctx) {
   const ext = rawExt.replace(/[^a-z0-9]/g, "").slice(0, 8);
   const key = `${ctx.user.sub}/${randomId()}${ext ? "." + ext : ""}`;
 
-  await env.MEDIA.put(key, file.stream(), {
-    httpMetadata: { contentType: file.type || "application/octet-stream" },
-    customMetadata: { uploadedBy: ctx.user.sub },
+  await env.MEDIA.put(key, await file.arrayBuffer(), {
+    metadata: { contentType: file.type || "application/octet-stream", uploadedBy: ctx.user.sub },
   });
 
   return jsonResponse(
@@ -514,14 +513,13 @@ async function uploadFile(ctx) {
 
 async function getMedia(ctx) {
   const key = ctx.params.key;
-  const object = await ctx.env.MEDIA.get(key);
-  if (!object) return new Response("Not found", { status: 404, headers: ctx.cors });
+  const { value, metadata } = await ctx.env.MEDIA.getWithMetadata(key, "arrayBuffer");
+  if (!value) return new Response("Not found", { status: 404, headers: ctx.cors });
 
   const headers = new Headers(ctx.cors);
-  object.writeHttpMetadata(headers);
-  headers.set("etag", object.httpEtag);
+  headers.set("content-type", (metadata && metadata.contentType) || "application/octet-stream");
   headers.set("cache-control", "public, max-age=31536000, immutable");
-  return new Response(object.body, { headers });
+  return new Response(value, { headers });
 }
 
 async function handleWebSocket(request, env, url, cors) {

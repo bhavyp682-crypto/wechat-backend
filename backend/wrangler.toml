@@ -16,9 +16,9 @@ binding = "DB"
 database_name = "chat-db"
 database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
 
-[[r2_buckets]]
+[[kv_namespaces]]
 binding = "MEDIA"
-bucket_name = "chat-media"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
 
 [[durable_objects.bindings]]
 name = "CHAT_ROOM"
