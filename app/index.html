@@ -693,7 +693,7 @@ let DB = loadDB();
 
 /* ==================== BACKEND BRIDGE — Cloudflare Worker ==================== */
 /* Worker URL yahan badlo (ya console me: localStorage.setItem('wc_api','https://...') ) */
-let WC_API = localStorage.getItem('wc_api') || 'https://chat-backend.bhavy.workers.dev';
+let WC_API = localStorage.getItem('wc_api') || location.origin;
 let WC_TOKEN = localStorage.getItem('wc_token') || '';
 
 function wcUrl(p) { return WC_API.replace(/\/$/, '') + p; }
