@@ -858,7 +858,8 @@ async function wcPushMessage(chat, msg) {
       const kind = (msg.type === 'image' || msg.type === 'video') ? msg.type : 'file';
       payload = { conversationId: chat.id, type: kind, body: msg.media.name || '', mediaKey: key };
     }
-    await wcApi('/api/messages', { method: 'POST', json: payload });
+    const res = await wcApi('/api/messages', { method: 'POST', json: payload });
+    if (res && res.message && msg) { msg.id = res.message.id; saveDB(); }
   } catch (e) {
     toast('Send failed: ' + e.message);
   }
@@ -893,6 +894,7 @@ function wcOpenSocket(chatId) {
   WC_SOCKET.onmessage = function (ev) {
     let d; try { d = JSON.parse(ev.data); } catch (e) { return; }
     if (d.type !== 'message' || !d.message) return;
+    if (d.message.senderId === DB.me) return;
     const chat = DB.chats.find(function (c) { return c.id === d.message.conversationId; });
     if (!chat) return;
     if (chat.msgs.some(function (x) { return x.id === d.message.id; })) return;
