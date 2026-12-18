@@ -1648,19 +1648,11 @@ function sendMsg(id) {
       if (sub) { sub.textContent = 'typing…'; sub.classList.remove('on'); }
     }, 450);
     setTimeout(() => {
-      const p = chatPeer(c); if (!p) return;
-      const replies = ['Okay, got it.', 'Ok done 👍', 'Fine, let us talk tomorrow.', 'Nice!', 'Hmm, one minute.'];
-      const ch = chatById(id); if (!ch) return;
       TYPING.chatId = null;
-      const rmsg = { id: uid(), from: p.id, type: 'text', text: replies[Math.floor(Math.random() * replies.length)], at: now(), reacts: [] };
-      ch.msgs.push(rmsg);
-      ch.msgs.forEach(m => { if (m.from === DB.me) m.seen = true; });
-      saveDB();
       if (location.hash === '#/chat/' + id) {
         $('#typingBubble')?.remove();
         const sub = document.querySelector('.chat-head .mid small');
         if (sub) { sub.textContent = 'online'; sub.classList.add('on'); }
-        appendMsgNode(id, rmsg);
       }
     }, 2200);
   }
