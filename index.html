@@ -953,10 +953,22 @@ async function wcStartDirect(peerId) {
 
 /* --- themes --- */
 const THEMES = [
-  { id: 'glass-light',  name: 'Glass Light',  thumb: 'glass-light.jpg',  bg: '#eef1f6', surface: '#ffffff', surface2: '#f4f6fa', silver: '#1c2333', silverBright: '#0b0f18', silverDim: '#5d6675', accent: '#5b8cff', glass: 'rgba(255,255,255,.60)', glassStrong: 'rgba(255,255,255,.80)', line: 'rgba(20,30,60,.14)' },
-  { id: 'glass-beige',  name: 'Glass Beige',  thumb: 'glass-beige.jpg',  bg: '#2b2622', surface: '#332d28', surface2: '#3b342e', silver: '#efe7dc', silverBright: '#fffaf3', silverDim: '#b7a999', accent: '#d8c3a5', glass: 'rgba(255,246,235,.10)', glassStrong: 'rgba(255,246,235,.16)', line: 'rgba(255,240,225,.16)' },
-  { id: 'glass-dark',   name: 'Glass Dark',   thumb: 'glass-dark.jpg',   bg: '#000000', surface: '#0b0b0d', surface2: '#111114', silver: '#c8c8c8', silverBright: '#eaeaea', silverDim: '#8a8a8f', accent: '#c8c8c8', glass: 'rgba(255,255,255,.065)', glassStrong: 'rgba(255,255,255,.10)', line: 'rgba(200,200,200,.16)' },
-  { id: 'liquid-green', name: 'Liquid Green', thumb: 'liquid-green.jpg', bg: '#06120c', surface: '#0b1a12', surface2: '#10241a', silver: '#dff3e4', silverBright: '#ffffff', silverDim: '#8fb39a', accent: '#3ddc84', glass: 'rgba(120,255,180,.09)', glassStrong: 'rgba(120,255,180,.16)', line: 'rgba(120,255,180,.18)' },
+  { id: 'glass-light', name: 'Glass Light', thumb: 'glass-light.jpg',
+    bubble: { inBg: 'rgba(255,255,255,.62)', inLine: 'rgba(255,255,255,.85)', inText: '#12161f',
+              outBg: 'linear-gradient(160deg,rgba(190,214,255,.78),rgba(150,185,245,.62))', outLine: 'rgba(255,255,255,.85)', outText: '#0b1220',
+              time: 'rgba(20,30,50,.55)', shine: 'rgba(255,255,255,.9)', blur: '22px', sat: '170%' } },
+  { id: 'glass-beige', name: 'Glass Beige', thumb: 'glass-beige.jpg',
+    bubble: { inBg: 'rgba(255,246,235,.16)', inLine: 'rgba(255,240,225,.34)', inText: '#f3e9dc',
+              outBg: 'linear-gradient(160deg,rgba(226,203,170,.34),rgba(198,172,138,.22))', outLine: 'rgba(255,240,220,.40)', outText: '#fff7ec',
+              time: 'rgba(255,245,230,.55)', shine: 'rgba(255,245,230,.55)', blur: '26px', sat: '150%' } },
+  { id: 'glass-dark', name: 'Glass Dark', thumb: 'glass-dark.jpg',
+    bubble: { inBg: 'rgba(255,255,255,.075)', inLine: 'rgba(255,255,255,.12)', inText: '#e6e6e6',
+              outBg: 'linear-gradient(160deg,rgba(210,210,210,.30),rgba(160,160,160,.18))', outLine: 'rgba(235,235,235,.26)', outText: '#f2f2f2',
+              time: 'rgba(230,230,230,.55)', shine: 'rgba(255,255,255,.35)', blur: '18px', sat: '140%' } },
+  { id: 'liquid-green', name: 'Liquid Green', thumb: 'liquid-green.jpg',
+    bubble: { inBg: 'rgba(18,44,28,.42)', inLine: 'rgba(150,255,190,.30)', inText: '#e6fff0',
+              outBg: 'linear-gradient(160deg,rgba(58,160,96,.55),rgba(30,110,66,.42))', outLine: 'rgba(160,255,200,.38)', outText: '#f2fff7',
+              time: 'rgba(230,255,240,.60)', shine: 'rgba(190,255,215,.55)', blur: '24px', sat: '160%' } }
 ];
 
 function applyTheme() {
@@ -976,19 +988,16 @@ function applyTheme() {
   document.documentElement.setAttribute('data-theme', t.id);
   let el = document.getElementById('wc-theme');
   if (!el) { el = document.createElement('style'); el.id = 'wc-theme'; document.head.appendChild(el); }
+  const b = t.bubble;
   el.textContent = ''
-    + 'html,body{background:' + t.bg + '!important;color:' + t.silver + '!important}'
-    + '.screen,.scroll,.thread,.chat-screen,.chat-body{background:' + t.bg + '!important;color:' + t.silver + '!important}'
-    + '.chat-head,.nav,.nav-top,.composer,.chat-searchbar{background:' + t.surface + '!important;border-color:' + t.line + '!important;color:' + t.silver + '!important}'
-    + '.wa .msg,.msg{color:' + t.silverBright + '!important;border:1px solid ' + t.line + '!important}'
-    + '.wa .msg.in,.msg.in{background:' + t.glass + '!important}'
-    + '.wa .msg.out,.msg.out{background:' + t.glassStrong + '!important}'
-    + '.chat-row,.list-item,.glass,.card,.dialog,.sheet,.input,.field,.fab{background:' + t.glass + '!important;border-color:' + t.line + '!important;color:' + t.silver + '!important}'
-    + '.btn{background:' + t.accent + '!important;color:' + t.bg + '!important}'
-    + '.icon-btn,.link,.brand-sub{color:' + t.silver + '!important}'
-    + '.pill{background:' + t.glass + '!important;color:' + t.silver + '!important;border-color:' + t.line + '!important}'
-    + '.pill.sel{background:' + t.accent + '!important;color:' + t.bg + '!important}'
-    + '.daysep{background:' + t.surface2 + '!important;color:' + t.silverDim + '!important}';
+    + '.wa .msg.in:not(.stk){background:' + b.inBg + '!important;border:1px solid ' + b.inLine + '!important;color:' + b.inText + '!important;'
+    + 'box-shadow:inset 0 1px 0 ' + b.shine + ',0 6px 18px rgba(0,0,0,.28)!important;'
+    + '-webkit-backdrop-filter:blur(' + b.blur + ') saturate(' + b.sat + ')!important;backdrop-filter:blur(' + b.blur + ') saturate(' + b.sat + ')!important}'
+    + '.wa .msg.out:not(.stk){background:' + b.outBg + '!important;border:1px solid ' + b.outLine + '!important;color:' + b.outText + '!important;'
+    + 'box-shadow:inset 0 1px 0 ' + b.shine + ',0 6px 18px rgba(0,0,0,.32)!important;'
+    + '-webkit-backdrop-filter:blur(' + b.blur + ') saturate(' + b.sat + ')!important;backdrop-filter:blur(' + b.blur + ') saturate(' + b.sat + ')!important}'
+    + '.has-acc .wa .msg.out:not(.stk){background:' + b.outBg + '!important;border-color:' + b.outLine + '!important}'
+    + '.wa .msg .meta,.wa .msg small{color:' + b.time + '!important}';
 }
 
 (function () {
@@ -1052,8 +1061,6 @@ document.addEventListener('click', function (e) {
   if (act === 'theme') {
     e.preventDefault(); e.stopImmediatePropagation();
     DB.settings.theme = el.dataset.v;
-    const th = THEMES.find(function (x) { return x.id === el.dataset.v; });
-    if (th) DB.settings.accent = th.accent;
     saveDB(); render(); applyTheme();
     setTimeout(applyTheme, 60);
     toast('Theme applied');
