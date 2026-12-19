@@ -971,7 +971,7 @@ const THEMES = [
               time: 'rgba(230,255,240,.60)', shine: 'rgba(190,255,215,.55)', blur: '24px', sat: '160%' } }
 ];
 
-function applyTheme() {
+function wcApplyTheme() {
   const id = (DB.settings && DB.settings.theme) || 'glass-dark';
   const t = THEMES.find(function (x) { return x.id === id; }) || THEMES[2];
   const r = document.documentElement.style;
@@ -1061,8 +1061,8 @@ document.addEventListener('click', function (e) {
   if (act === 'theme') {
     e.preventDefault(); e.stopImmediatePropagation();
     DB.settings.theme = el.dataset.v;
-    saveDB(); render(); applyTheme();
-    setTimeout(applyTheme, 60);
+    saveDB(); render(); wcApplyTheme();
+    setTimeout(wcApplyTheme, 60);
     toast('Theme applied');
     return;
   }
@@ -1414,10 +1414,10 @@ function askPin(title, done) {
 /* ---------------------- router ---------------------- */
 function go(path) { location.hash = path; }
 window.addEventListener('hashchange', render);
-window.addEventListener('DOMContentLoaded', () => { try { applyTheme(); } catch (e) { } if (!location.hash) go(DB.me ? '/chats' : '/welcome'); render(); try { wcBoot(); } catch (e) { } });
+window.addEventListener('DOMContentLoaded', () => { try { wcApplyTheme(); } catch (e) { } if (!location.hash) go(DB.me ? '/chats' : '/welcome'); render(); try { wcBoot(); } catch (e) { } });
 
 let ROUTE = '/';
-function render() { try { applyTheme(); } catch (e) { } setTimeout(function () { try { applyTheme(); } catch (e) { } }, 30);
+function render() { try { wcApplyTheme(); } catch (e) { } setTimeout(function () { try { wcApplyTheme(); } catch (e) { } }, 30);
   ROUTE = (location.hash.slice(1) || '/').split('?')[0];
   applyTheme();
   /* page badalne pe bacha hua selection hatao */
