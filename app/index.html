@@ -977,6 +977,9 @@ function applyTheme() {
   r.setProperty('--glass-strong', t.glassStrong);
   r.setProperty('--line', t.line);
   document.documentElement.setAttribute('data-theme', t.id);
+  document.body.style.background = t.bg;
+  document.body.style.backgroundImage = 'radial-gradient(120% 80% at 50% 0%, ' + t.glassStrong + ' 0%, transparent 60%)';
+  document.body.style.color = t.silver;
 }
 
 (function () {
@@ -985,7 +988,14 @@ function applyTheme() {
     + '.theme-card{padding:0;border:0;background:transparent;display:flex;flex-direction:column;gap:6px;cursor:pointer;font:inherit}'
     + '.theme-card img{width:100%;height:84px;object-fit:cover;border-radius:14px;border:2px solid transparent;display:block}'
     + '.theme-card.sel img{border-color:var(--accent)}'
-    + '.theme-card span{font-size:11.5px;color:var(--silver-dim);text-align:center}';
+    + '.theme-card span{font-size:11.5px;color:var(--silver-dim);text-align:center}'
+    + 'body{background-color:var(--bg)!important;color:var(--silver)!important}'
+    + '.glass,.card,.sheet,.list-item,.input,.btn.ghost{background:var(--glass)!important;border-color:var(--line)!important}'
+    + '.chat-head,.top-bar,.composer{background:var(--surface)!important;border-color:var(--line)!important}'
+    + '.msg.in,.msg.out{border:1px solid var(--line)!important}'
+    + '.msg.out{background:var(--glass-strong)!important}'
+    + '.msg.in{background:var(--glass)!important}'
+    + '.btn:not(.ghost){background:var(--accent)!important;color:var(--bg)!important}';
   document.head.appendChild(css);
 })();
 
@@ -1024,10 +1034,17 @@ document.addEventListener('click', function (e) {
     return;
   }
 
+  if (act === 'enable-push') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    wcEnablePush();
+    return;
+  }
+
   if (act === 'theme') {
     e.preventDefault(); e.stopImmediatePropagation();
     DB.settings.theme = el.dataset.v;
     saveDB(); applyTheme(); render();
+    toast('Theme lag gaya — app band karke dobara kholo');
     return;
   }
 
@@ -1109,20 +1126,30 @@ function wcB64ToBytes(str) {
 async function wcEnablePush() {
   try {
     if (!WC_TOKEN) return;
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-    const reg = await navigator.serviceWorker.ready;
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+      toast('Is browser me notification support nahi hai');
+      return;
+    }
+    let perm = Notification.permission;
+    if (perm === 'default') perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      if (perm === 'denied') toast('Notification blocked — browser settings se allow karo');
+      return;
+    }
+    let reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) reg = await navigator.serviceWorker.register('sw.js');
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
-      if (Notification.permission === 'denied') return;
       const res = await fetch(wcUrl('/api/push/key'));
       const data = await res.json().catch(function () { return {}; });
-      if (!data.key) return;
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') return;
+      if (!data.key) { toast('Notification key missing'); return; }
       sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: wcB64ToBytes(data.key) });
     }
     await wcApi('/api/push/subscribe', { method: 'POST', json: { subscription: sub.toJSON() } });
-  } catch (e) { }
+    toast('Notifications on ho gaye');
+  } catch (e) {
+    toast('Notification setup failed');
+  }
 }
 
 /* PWA: service worker */
@@ -2063,6 +2090,9 @@ function viewSettings() {
             <span>${t.name}</span>
           </button>`;
         }).join('')}
+      </div>
+      <div class="list-item" data-act="enable-push"><span class="ic">${I.bell || ''}</span>
+        <div class="txt"><b>Notifications</b><small>Tap to enable push alerts</small></div>
       </div>
       <div class="section-title">Accent colour</div>
       <div class="swatches">
