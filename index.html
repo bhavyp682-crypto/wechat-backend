@@ -1044,7 +1044,7 @@ document.addEventListener('click', function (e) {
     e.preventDefault(); e.stopImmediatePropagation();
     DB.settings.theme = el.dataset.v;
     saveDB(); applyTheme(); render();
-    toast('Theme lag gaya — app band karke dobara kholo');
+    toast('Theme applied — close and reopen the app');
     return;
   }
 
@@ -1127,13 +1127,13 @@ async function wcEnablePush() {
   try {
     if (!WC_TOKEN) return;
     if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-      toast('Is browser me notification support nahi hai');
+      toast('Notifications are not supported in this browser');
       return;
     }
     let perm = Notification.permission;
     if (perm === 'default') perm = await Notification.requestPermission();
     if (perm !== 'granted') {
-      if (perm === 'denied') toast('Notification blocked — browser settings se allow karo');
+      if (perm === 'denied') toast('Notifications blocked — allow them in browser settings');
       return;
     }
     let reg = await navigator.serviceWorker.getRegistration();
@@ -1146,7 +1146,7 @@ async function wcEnablePush() {
       sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: wcB64ToBytes(data.key) });
     }
     await wcApi('/api/push/subscribe', { method: 'POST', json: { subscription: sub.toJSON() } });
-    toast('Notifications on ho gaye');
+    toast('Notifications enabled');
   } catch (e) {
     toast('Notification setup failed');
   }
