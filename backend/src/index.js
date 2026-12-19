@@ -2,6 +2,7 @@
 // Bindings: DB (D1), MEDIA (R2), CHAT_ROOM (Durable Object)
 
 import { hashPassword, verifyPassword, signJwt, verifyJwt, randomId } from "./auth.js";
+import { sendPush } from "./push.js";
 export { ChatRoom } from "./chat-room.js";
 
 const TOKEN_TTL = 60 * 60 * 24 * 30; // 30 days
@@ -457,6 +458,14 @@ async function sendMessage(ctx) {
   const message = serializeMessage(row);
   await broadcastToRoom(env, conversationId, { type: "message", message });
 
+  const sender = await env.DB.prepare("SELECT display_name FROM users WHERE id = ?").bind(ctx.user.sub).first();
+  await pushToMembers(env, conversationId, ctx.user.sub, {
+    title: (sender && sender.display_name) || "New message",
+    body: type === "text" || type === "sticker" ? String(text || "").slice(0, 120) : "Sent a " + type,
+    conversationId,
+    messageId: id,
+  });
+
   return jsonResponse({ message }, 201, cors);
 }
 
@@ -478,6 +487,34 @@ async function markRead(ctx) {
     lastReadAt: now,
   });
   return jsonResponse({ ok: true, lastReadAt: now }, 200, ctx.cors);
+}
+
+async function pushToMembers(env, conversationId, senderId, payload) {
+  try {
+    const { results } = await env.DB.prepare(
+      "SELECT user_id FROM conversation_members WHERE conversation_id = ? AND user_id != ?"
+    ).bind(conversationId, senderId).all();
+    const ids = (results || []).map((r) => r.user_id);
+    if (!ids.length) return;
+
+    const ph = ids.map(() => "?").join(",");
+    const { results: subs } = await env.DB.prepare(
+      `SELECT user_id, endpoint, p256dh, auth FROM push_subscriptions WHERE user_id IN (${ph})`
+    ).bind(...ids).all();
+
+    for (const sub of subs || []) {
+      const status = await sendPush(env, sub, payload);
+      if (status === 404 || status === 410) {
+        await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?").bind(sub.endpoint).run();
+      }
+    }
+  } catch (err) {
+    console.error("pushToMembers failed", err);
+  }
+}
+
+async function pushKey(ctx) {
+  return jsonResponse({ key: ctx.env.VAPID_PUBLIC_KEY || "" }, 200, ctx.cors);
 }
 
 async function pushSubscribe(ctx) {
@@ -587,6 +624,7 @@ const routes = [
   { method: "POST", pattern: "/api/conversations/:id/messages", handler: sendMessage },
   { method: "POST", pattern: "/api/conversations/:id/read", handler: markRead },
   { method: "POST", pattern: "/api/messages", handler: sendMessage },
+  { method: "GET", pattern: "/api/push/key", handler: pushKey, auth: false },
   { method: "POST", pattern: "/api/push/subscribe", handler: pushSubscribe },
   { method: "POST", pattern: "/api/push/unsubscribe", handler: pushUnsubscribe },
   { method: "POST", pattern: "/api/upload", handler: uploadFile },

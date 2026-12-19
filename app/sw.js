@@ -46,3 +46,33 @@ self.addEventListener('fetch', (event) => {
     }).catch(() => hit))
   );
 });
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : 'New message' }; }
+  const title = data.title || 'WE CHAT';
+  const options = {
+    body: data.body || 'New message',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: data.conversationId || 'wechat',
+    data: { conversationId: data.conversationId || '' }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const cid = event.notification.data && event.notification.data.conversationId;
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ('focus' in c) {
+          if (cid) c.postMessage({ type: 'open-chat', conversationId: cid });
+          return c.focus();
+        }
+      }
+      return clients.openWindow('./');
+    })
+  );
+});

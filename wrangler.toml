@@ -7,6 +7,9 @@ compatibility_flags = ["nodejs_compat"]
 # "*" = sab allowed (testing ke liye). Production me apna domain daal do.
 [vars]
 ALLOWED_ORIGINS = "*"
+VAPID_PUBLIC_KEY = "BFmyx8KFzMR3qkAf2Mj04Bz8Bq5lC4j3r9Yy9pyzEo_1hEo0aQDdwZfJO8J5vcDfshQrHOmOwdgqBe5PPuJN5VM"
+VAPID_PRIVATE_KEY = "1koYUcSZtZEl7-Az3qh64axelnjfBKcV0wN2TeaM480"
+VAPID_SUBJECT = "mailto:bhavyp682@gmail.com"
 JWT_SECRET = "tELK9GDEGpmF9IfeneDmRjymFQlG2vqTUjpx0wEt9b6nMGrZ"
 
 # Secrets (vars me nahi daalna):

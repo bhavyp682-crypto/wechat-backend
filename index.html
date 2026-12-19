@@ -800,6 +800,7 @@ function wcSetSession(data) {
   const u = wcEnsureUser(data.user);
   DB.me = u.id;
   saveDB();
+  setTimeout(function () { wcEnablePush(); }, 1500);
 }
 
 async function wcLogin(phone, pw) {
@@ -827,6 +828,7 @@ async function wcBoot() {
     DB.me = u.id;
     await wcSyncConversations();
     render();
+    wcEnablePush();
   } catch (e) {
     if (/401|Invalid|expired/i.test(e.message)) {
       WC_TOKEN = '';
@@ -1094,6 +1096,34 @@ function wcSendTyping() {
 document.addEventListener('input', function (e) {
   if (e.target && e.target.id === 'msgInput') wcSendTyping();
 });
+
+function wcB64ToBytes(str) {
+  const s = String(str).replace(/-/g, '+').replace(/_/g, '/');
+  const pad = s.length % 4 === 0 ? '' : '='.repeat(4 - (s.length % 4));
+  const bin = atob(s + pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function wcEnablePush() {
+  try {
+    if (!WC_TOKEN) return;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      if (Notification.permission === 'denied') return;
+      const res = await fetch(wcUrl('/api/push/key'));
+      const data = await res.json().catch(function () { return {}; });
+      if (!data.key) return;
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') return;
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: wcB64ToBytes(data.key) });
+    }
+    await wcApi('/api/push/subscribe', { method: 'POST', json: { subscription: sub.toJSON() } });
+  } catch (e) { }
+}
 
 /* PWA: service worker */
 if ('serviceWorker' in navigator) {
