@@ -480,6 +480,34 @@ async function markRead(ctx) {
   return jsonResponse({ ok: true, lastReadAt: now }, 200, ctx.cors);
 }
 
+async function pushSubscribe(ctx) {
+  const body = await readJson(ctx.request);
+  const sub = body.subscription || body;
+  if (!sub || !sub.endpoint) return errorResponse("endpoint required", 400, ctx.cors);
+
+  await ctx.env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS push_subscriptions (user_id TEXT NOT NULL, endpoint TEXT NOT NULL, p256dh TEXT, auth TEXT, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, endpoint))"
+  ).run();
+
+  await ctx.env.DB.prepare(
+    "INSERT OR REPLACE INTO push_subscriptions (user_id, endpoint, p256dh, auth, created_at) VALUES (?, ?, ?, ?, ?)"
+  )
+    .bind(ctx.user.sub, String(sub.endpoint), (sub.keys && sub.keys.p256dh) || null, (sub.keys && sub.keys.auth) || null, Date.now())
+    .run();
+
+  return jsonResponse({ ok: true }, 200, ctx.cors);
+}
+
+async function pushUnsubscribe(ctx) {
+  const body = await readJson(ctx.request);
+  const endpoint = String((body.subscription && body.subscription.endpoint) || body.endpoint || "");
+  if (!endpoint) return errorResponse("endpoint required", 400, ctx.cors);
+  await ctx.env.DB.prepare("DELETE FROM push_subscriptions WHERE user_id = ? AND endpoint = ?")
+    .bind(ctx.user.sub, endpoint)
+    .run();
+  return jsonResponse({ ok: true }, 200, ctx.cors);
+}
+
 async function uploadFile(ctx) {
   const { env, cors } = ctx;
   let form;
@@ -559,6 +587,8 @@ const routes = [
   { method: "POST", pattern: "/api/conversations/:id/messages", handler: sendMessage },
   { method: "POST", pattern: "/api/conversations/:id/read", handler: markRead },
   { method: "POST", pattern: "/api/messages", handler: sendMessage },
+  { method: "POST", pattern: "/api/push/subscribe", handler: pushSubscribe },
+  { method: "POST", pattern: "/api/push/unsubscribe", handler: pushUnsubscribe },
   { method: "POST", pattern: "/api/upload", handler: uploadFile },
   { method: "GET", pattern: "/api/media/*", handler: getMedia, auth: false },
 ].map((r) => ({ ...r, auth: r.auth !== false, parts: r.pattern.split("/").filter(Boolean) }));
