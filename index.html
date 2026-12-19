@@ -977,9 +977,21 @@ function applyTheme() {
   r.setProperty('--glass-strong', t.glassStrong);
   r.setProperty('--line', t.line);
   document.documentElement.setAttribute('data-theme', t.id);
-  document.body.style.background = t.bg;
-  document.body.style.backgroundImage = 'radial-gradient(120% 80% at 50% 0%, ' + t.glassStrong + ' 0%, transparent 60%)';
-  document.body.style.color = t.silver;
+  let el = document.getElementById('wc-theme');
+  if (!el) { el = document.createElement('style'); el.id = 'wc-theme'; document.head.appendChild(el); }
+  el.textContent = ''
+    + 'html,body{background:' + t.bg + '!important;color:' + t.silver + '!important}'
+    + '.screen,.scroll,.thread,.chat-screen,.chat-body{background:' + t.bg + '!important;color:' + t.silver + '!important}'
+    + '.chat-head,.nav,.nav-top,.composer,.chat-searchbar{background:' + t.surface + '!important;border-color:' + t.line + '!important;color:' + t.silver + '!important}'
+    + '.wa .msg,.msg{color:' + t.silverBright + '!important;border:1px solid ' + t.line + '!important}'
+    + '.wa .msg.in,.msg.in{background:' + t.glass + '!important}'
+    + '.wa .msg.out,.msg.out{background:' + t.glassStrong + '!important}'
+    + '.chat-row,.list-item,.glass,.card,.dialog,.sheet,.input,.field,.fab{background:' + t.glass + '!important;border-color:' + t.line + '!important;color:' + t.silver + '!important}'
+    + '.btn{background:' + t.accent + '!important;color:' + t.bg + '!important}'
+    + '.icon-btn,.link,.brand-sub{color:' + t.silver + '!important}'
+    + '.pill{background:' + t.glass + '!important;color:' + t.silver + '!important;border-color:' + t.line + '!important}'
+    + '.pill.sel{background:' + t.accent + '!important;color:' + t.bg + '!important}'
+    + '.daysep{background:' + t.surface2 + '!important;color:' + t.silverDim + '!important}';
 }
 
 (function () {
@@ -1388,7 +1400,7 @@ window.addEventListener('hashchange', render);
 window.addEventListener('DOMContentLoaded', () => { try { applyTheme(); } catch (e) { } if (!location.hash) go(DB.me ? '/chats' : '/welcome'); render(); try { wcBoot(); } catch (e) { } });
 
 let ROUTE = '/';
-function render() {
+function render() { try { applyTheme(); } catch (e) { }
   ROUTE = (location.hash.slice(1) || '/').split('?')[0];
   applyTheme();
   /* page badalne pe bacha hua selection hatao */
