@@ -1171,10 +1171,20 @@ async function wcEnablePush() {
   }
 }
 
-/* PWA: service worker */
+/* PWA: service worker + auto update */
+const WC_BUILD = 'build-2026-12-19-a';
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () { });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      reg.update().catch(function () { });
+      reg.addEventListener('updatefound', function () {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener('statechange', function () {
+          if (w.state === 'installed' && navigator.serviceWorker.controller) location.reload();
+        });
+      });
+    }).catch(function () { });
   });
 }
 /* ================== END BACKEND BRIDGE ================== */
@@ -2098,7 +2108,7 @@ function viewSettings() {
   return `<div class="screen">
     <div class="chat-head">
       <button class="icon-btn" data-act="go" data-to="/profile">${I.back}</button>
-      <div class="mid"><b>Settings</b><small>${esc(me()?.name || '')}</small></div>
+      <div class="mid"><b>Settings</b><small>${esc(me()?.name || '')} · ${typeof WC_BUILD !== 'undefined' ? WC_BUILD : ''}</small></div>
     </div>
     <div class="scroll">
       <div class="section-title">Themes</div>
