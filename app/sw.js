@@ -1,5 +1,5 @@
 /* WE CHAT — service worker (PWA install + offline shell) */
-const CACHE = 'wechat-v2';
+const CACHE = 'wechat-v3';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -21,17 +21,9 @@ self.addEventListener('fetch', (event) => {
   // API and WebSocket calls always go to the network.
   if (req.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname === '/api/ws') return;
 
-  // App shell: network first, fall back to cache when offline.
-  if (req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname === '/') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-          return res;
-        })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
-    );
+  // App shell: always network, never from cache.
+  if (req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname === '/' || url.pathname.endsWith('/sw.js')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }).catch(() => caches.match('./index.html')));
     return;
   }
 
