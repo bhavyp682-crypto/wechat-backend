@@ -956,10 +956,7 @@ const THEMES = [
   { id: 'glass-light',  name: 'Glass Light',  thumb: 'glass-light.jpg',  bg: '#eef1f6', surface: '#ffffff', surface2: '#f4f6fa', silver: '#1c2333', silverBright: '#0b0f18', silverDim: '#5d6675', accent: '#5b8cff', glass: 'rgba(255,255,255,.60)', glassStrong: 'rgba(255,255,255,.80)', line: 'rgba(20,30,60,.14)' },
   { id: 'glass-beige',  name: 'Glass Beige',  thumb: 'glass-beige.jpg',  bg: '#2b2622', surface: '#332d28', surface2: '#3b342e', silver: '#efe7dc', silverBright: '#fffaf3', silverDim: '#b7a999', accent: '#d8c3a5', glass: 'rgba(255,246,235,.10)', glassStrong: 'rgba(255,246,235,.16)', line: 'rgba(255,240,225,.16)' },
   { id: 'glass-dark',   name: 'Glass Dark',   thumb: 'glass-dark.jpg',   bg: '#000000', surface: '#0b0b0d', surface2: '#111114', silver: '#c8c8c8', silverBright: '#eaeaea', silverDim: '#8a8a8f', accent: '#c8c8c8', glass: 'rgba(255,255,255,.065)', glassStrong: 'rgba(255,255,255,.10)', line: 'rgba(200,200,200,.16)' },
-  { id: 'glass-color',  name: 'Glass Color',  thumb: 'glass-color.jpg',  bg: '#05060a', surface: '#0c1018', surface2: '#131a26', silver: '#d8e3ff', silverBright: '#ffffff', silverDim: '#8896b0', accent: '#3fa9ff', glass: 'rgba(90,170,255,.10)', glassStrong: 'rgba(90,170,255,.18)', line: 'rgba(120,180,255,.20)' },
   { id: 'liquid-green', name: 'Liquid Green', thumb: 'liquid-green.jpg', bg: '#06120c', surface: '#0b1a12', surface2: '#10241a', silver: '#dff3e4', silverBright: '#ffffff', silverDim: '#8fb39a', accent: '#3ddc84', glass: 'rgba(120,255,180,.09)', glassStrong: 'rgba(120,255,180,.16)', line: 'rgba(120,255,180,.18)' },
-  { id: 'liquid-grey',  name: 'Liquid Grey',  thumb: 'liquid-grey.jpg',  bg: '#0a0c10', surface: '#12151b', surface2: '#181c24', silver: '#dfe4ec', silverBright: '#ffffff', silverDim: '#8b93a3', accent: '#a9b6cc', glass: 'rgba(255,255,255,.075)', glassStrong: 'rgba(255,255,255,.13)', line: 'rgba(220,230,255,.15)' },
-  { id: 'liquid-purple', name: 'Liquid Purple', thumb: 'liquid-purple.jpg', bg: '#0b0714', surface: '#150f22', surface2: '#1c142c', silver: '#e6ddff', silverBright: '#ffffff', silverDim: '#9a8fbb', accent: '#b18cff', glass: 'rgba(180,140,255,.10)', glassStrong: 'rgba(180,140,255,.18)', line: 'rgba(180,150,255,.20)' }
 ];
 
 function applyTheme() {
@@ -1055,8 +1052,11 @@ document.addEventListener('click', function (e) {
   if (act === 'theme') {
     e.preventDefault(); e.stopImmediatePropagation();
     DB.settings.theme = el.dataset.v;
-    saveDB(); applyTheme(); render();
-    toast('Theme applied — close and reopen the app');
+    const th = THEMES.find(function (x) { return x.id === el.dataset.v; });
+    if (th) DB.settings.accent = th.accent;
+    saveDB(); render(); applyTheme();
+    setTimeout(applyTheme, 60);
+    toast('Theme applied');
     return;
   }
 
@@ -1400,7 +1400,7 @@ window.addEventListener('hashchange', render);
 window.addEventListener('DOMContentLoaded', () => { try { applyTheme(); } catch (e) { } if (!location.hash) go(DB.me ? '/chats' : '/welcome'); render(); try { wcBoot(); } catch (e) { } });
 
 let ROUTE = '/';
-function render() { try { applyTheme(); } catch (e) { }
+function render() { try { applyTheme(); } catch (e) { } setTimeout(function () { try { applyTheme(); } catch (e) { } }, 30);
   ROUTE = (location.hash.slice(1) || '/').split('?')[0];
   applyTheme();
   /* page badalne pe bacha hua selection hatao */
